@@ -1,0 +1,149 @@
+package tp.practicas;
+
+public class ProcessMonitor {
+
+    private int availableScales;
+    private int availableResizes;
+    private int totalScales;
+    private int totalResizes;
+
+    // Variante 1
+    private boolean blocked;
+
+    // Variantes 4 y 4.1
+    private int totalWaits;
+    private int totalUniqueWaits;
+
+    public ProcessMonitor(int nScales, int nResizes) {
+        this.availableScales = nScales;
+        this.availableResizes = nResizes;
+        this.totalScales = 0;
+        this.totalResizes = 0;
+        this.blocked = false;
+        this.totalWaits = 0;
+        this.totalUniqueWaits = 0;
+    }
+
+    public synchronized void request(Image img)
+            throws InterruptedException {
+
+        boolean hasWaited = false;
+
+        while (blocked
+            || (img.scale() && availableScales <= 0)
+            || (img.resize() && availableResizes <= 0)) {
+
+            // Variante 4
+            if ((img.scale() && availableScales <= 0)
+                || (img.resize() && availableResizes <= 0)) {
+
+                totalWaits++;
+
+                // Variante 4.1
+                if (!hasWaited) {
+                    totalUniqueWaits++;
+                    hasWaited = true;
+                }
+            }
+
+            wait();
+        }
+
+        if (img.scale()) {
+            availableScales--;
+            totalScales++;
+        }
+
+        if (img.resize()) {
+            availableResizes--;
+            totalResizes++;
+        }
+
+        notifyAll();
+    }
+
+    public synchronized void release(Image img) {
+
+        if (img.scale()) {
+            availableScales++;
+        }
+
+        if (img.resize()) {
+            availableResizes++;
+        }
+
+        notifyAll();
+    }
+
+    public synchronized int getTotalScales() {
+        return totalScales;
+    }
+
+    public synchronized int getTotalResizes() {
+        return totalResizes;
+    }
+
+    // VARIANTE 1
+
+    public synchronized void blockProcesses() {
+        blocked = true;
+    }
+
+    public synchronized void unblockProcesses() {
+        blocked = false;
+        notifyAll();
+    }
+
+    // VARIANTE 3.1
+
+    public synchronized void incParams(int nScales,
+                                       int nResizes) {
+
+        availableScales += nScales;
+        availableResizes += nResizes;
+
+        notifyAll();
+    }
+
+    // VARIANTE 3.2
+
+    public synchronized void decParams(int nScales,
+                                       int nResizes) {
+
+        availableScales -= nScales;
+        availableResizes -= nResizes;
+
+        notifyAll();
+    }
+
+    // VARIANTE 3.3
+
+    public synchronized void incParams(int nMinScales,
+                                       int nMinResizes,
+                                       int inc)
+            throws InterruptedException {
+
+        while (availableScales > nMinScales
+            || availableResizes > nMinResizes) {
+
+            wait();
+        }
+
+        availableScales += inc;
+        availableResizes += inc;
+
+        notifyAll();
+    }
+
+    // VARIANTE 4
+
+    public synchronized int getTotalWaits() {
+        return totalWaits;
+    }
+
+    // VARIANTE 4.1
+
+    public synchronized int getTotalUniqueWaits() {
+        return totalUniqueWaits;
+    }
+}
