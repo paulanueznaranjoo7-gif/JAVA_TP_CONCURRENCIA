@@ -3,104 +3,251 @@ package tp.practicas;
 import java.util.*;
 
 public class Simulator {
-    
-    static long tini = System.currentTimeMillis(); //gaurda el momento incial de la simulacion 
-    //para calcular el tiempo despues de imprimir un mensaje
-    
-    private final static Random rand = new Random(); //crea valores aleatorios para crear imagenes
+
+    static long tini = System.currentTimeMillis();
+
+    private final static Random rand = new Random();
+
     private static int expectedScales;
     private static int expectedResizes;
-    //reescalados y redimensionados q esperamos realizar segun las imagens generadas
-    
+
     private final static int MAX_SCALES = 2;
     private final static int MAX_RESIZES = 2;
-    //constantes que establecen capacidad inicial del sistema
 
-    private final static int N_TASKS = 10;  
-    //indica el num de tareas a crear
-    
+    private final static int N_TASKS = 10;
+
     public static void main(String[] args) {
-        
-        //Creamos monitor compartido
-        
-        ProcessMonitor monitor = new ProcessMonitor(MAX_SCALES, MAX_RESIZES);
-        
-        //Creamos lista de tareas
+
+        ProcessMonitor monitor =
+                new ProcessMonitor(MAX_SCALES, MAX_RESIZES);
+
         List<Task> tasks = new ArrayList<>();
-        
-        //Creamos las 10 tareas
-        
-        for (int i = 1, i < N_TASKS, i++) {
-            //creamos tarea
-            Task task = new Task(i, createImages(), monitor);
+
+        // Crear las 10 tareas
+        for (int i = 1; i <= N_TASKS; i++) {
+
+            List<Image> images = createImages();
+
+            Task task = new Task(i, images, monitor);
+
             tasks.add(task);
         }
-        
-        for (Task task: tasks) {
-            task.start(); //inicializo hilos
-        }
-        
-        //espero a que terminen los hilos
+
+        // VARIANTE 1
+        // Tools.startBlockDaemon(monitor);
+
+        // VARIANTE 1.1
+        startBlockDaemon(monitor);
+
+        // VARIANTE 3.3
+        startIncParamsDaemon(monitor, 1, 1, 2);
+
         try {
-        for (Task task: tasks) {
-            task.join() //join hace que el hilo que ejcuta main espere a que termine la tarea
-        }
-        }
-        catch (InterruptedException e) {
-            log("main interrupted");
+
+            // VARIANTE 5
+            // Lanzar las primeras cinco tareas
+            for (int i = 0; i < 5; i++) {
+                tasks.get(i).start();
+            }
+
+            // Esperar a Task-3
+            tasks.get(2).join();
+
+            // Lanzar las siguientes cinco tareas
+            for (int i = 5; i < N_TASKS; i++) {
+                tasks.get(i).start();
+            }
+
+            // VARIANTE 2
+            // Tools.startInterruptDaemon(tasks);
+
+            // VARIANTE 2.1
+            startInterruptDaemon(tasks);
+
+            // VARIANTE 6
+            long inicio = System.currentTimeMillis();
+
+            for (Task task : tasks) {
+
+                long restante = 3000 -
+                        (System.currentTimeMillis() - inicio);
+
+                if (restante > 0) {
+                    task.join(restante);
+                }
+            }
+
+            // Interrumpir las tareas que siguen vivas
+            for (Task task : tasks) {
+
+                if (task.isAlive()) {
+                    task.interrupt();
+                }
+            }
+
+            // Esperar a que todas terminen realmente
+            for (Task task : tasks) {
+                task.join();
+            }
+
+        } catch (InterruptedException e) {
+
+            log("main interrumpido");
             return;
         }
-        
-        //mostrar resultados:
-        
-        log("Número total de reescalados" + monitor.getTotalScales());
-        //no usamos el de task si no el de monitor porque le monitso nos cuenta todos los hilos
-        log("Número total de reescalados" + monitor.getTotalScales());
-        
-        
-        // Para comparar con los números totales de reescalados y
-        // redimensionados obtenidos.
-        log("Número esperado de reescalados: " + expectedScales);
-        log("Número esperado de redimensionados: " + expectedResizes);
+
+        // RESULTADOS GLOBALES
+        log("Número total de reescalados: "
+                + monitor.getTotalScales());
+
+        log("Número total de redimensionados: "
+                + monitor.getTotalResizes());
+
+        // VARIANTE 4
+        log("Número total de esperas: "
+                + monitor.getTotalWaits());
+
+        // VARIANTE 4.1
+        log("Número total de esperas únicas: "
+                + monitor.getTotalUniqueWaits());
+
+        // VARIANTE 7
+        for (Task task : tasks) {
+
+            log(task.getName() + " - Reescalados: "
+                    + task.getTotalScales());
+
+            log(task.getName() + " - Redimensionados: "
+                    + task.getTotalResizes());
+        }
+
+        // RESULTADOS ESPERADOS
+        log("Número esperado de reescalados: "
+                + expectedScales);
+
+        log("Número esperado de redimensionados: "
+                + expectedResizes);
     }
-    
-    /**
-     * Método de utilidades para imprimir mensajes en pantalla con un timestamp asociado.
-     *
-     * @param message mensaje a mostrar por pantalla.
-     */
+
+    // VARIANTE 1.1
+    public static void startBlockDaemon(ProcessMonitor monitor) {
+
+        Thread daemon = new Thread(() -> {
+
+            try {
+
+                while (true) {
+
+                    monitor.blockProcesses();
+
+                    try {
+                        Thread.sleep(250);
+                    } finally {
+                        monitor.unblockProcesses();
+                    }
+
+                    Thread.sleep(1000);
+                }
+
+            } catch (InterruptedException e) {
+
+                log("Daemon de bloqueo interrumpido");
+            }
+        });
+
+        daemon.setDaemon(true);
+        daemon.start();
+    }
+
+    // VARIANTE 2.1
+    public static void startInterruptDaemon(List<Task> tasks) {
+
+        Thread daemon = new Thread(() -> {
+
+            try {
+
+                for (Task task : tasks) {
+
+                    Thread.sleep(250);
+
+                    task.interrupt();
+                }
+
+            } catch (InterruptedException e) {
+
+                log("Daemon de interrupción interrumpido");
+            }
+        });
+
+        daemon.setDaemon(true);
+        daemon.start();
+    }
+
+    // VARIANTE 3.3
+    public static void startIncParamsDaemon(
+            ProcessMonitor monitor,
+            int nMinScales,
+            int nMinResizes,
+            int inc) {
+
+        Thread daemon = new Thread(() -> {
+
+            try {
+
+                for (int i = 0; i < 2; i++) {
+
+                    monitor.incParams(
+                            nMinScales,
+                            nMinResizes,
+                            inc);
+                }
+
+            } catch (InterruptedException e) {
+
+                log("Daemon de incremento interrumpido");
+            }
+        });
+
+        daemon.setDaemon(true);
+        daemon.start();
+    }
+
+    // MÉTODOS ORIGINALES DEL PROFESOR
+
     static void log(String message) {
-        long cur=System.currentTimeMillis();
-        String t= String.format("%6.1fs      \033[1;33m%s: %s\033[m\n",
-                (cur-tini)/1000.0, Thread.currentThread().getName(), message);
-        synchronized(System.out) {
+
+        long cur = System.currentTimeMillis();
+
+        String t = String.format(
+                "%6.1fs      \033[1;33m%s: %s\033[m\n",
+                (cur-tini)/1000.0,
+                Thread.currentThread().getName(),
+                message);
+
+        synchronized (System.out) {
             System.out.print(t);
         }
-    }    
-    
-    /**
-     * Tiempo que tarda una tarea en procesar una imagen.
-     *
-     * @return milisegundos que tarda en ser procesada una imagen.
-     */
+    }
+
     public static long processTime() {
+
         return 200 + rand.nextInt(151);
     }
 
-
-    /**
-     * Método que retorna una lista con las imágenes a procesar.
-     *
-     * @return lista de imágenes
-     */
     private static List<Image> createImages() {
+
         ArrayList<Image> images = new ArrayList<>();
+
         for (int n = 0; n < 2; n++) {
+
             boolean scale = false;
             boolean resize = false;
+
             do {
+
                 scale = rand.nextBoolean();
                 resize = rand.nextBoolean();
+
             } while (!scale && !resize);
 
             images.add(new Image(scale, resize));
