@@ -7,45 +7,103 @@ public class Task extends Thread {
     private List<Image> images;
     private ProcessMonitor monitor;
 
-    public Task(int id, List<Image> images,
-                ProcessMonitor monitor) {
+    public Task(int id, List<Image> images, ProcessMonitor monitor) {
 
         this.images = images;
         this.monitor = monitor;
 
         setName("Task-" + id);
-        setPriority(6);
+
+        // Ejercicio base: setPriority(6);
+        setPriority(10); // Variante 9
     }
 
     @Override
     public void run() {
 
+        int n = 1;
+
         try {
-            int n = 1;
 
             for (Image img : images) {
+
+                // VARIANTE 2
+                if (isInterrupted()) {
+                    Simulator.log("¡Tarea interrumpida!");
+                    return;
+                }
 
                 Simulator.log("Solicitando acceso para Imagen " + n);
 
                 monitor.request(img);
 
                 try {
+
+                    // VARIANTE 2
+                    if (isInterrupted()) {
+                        Simulator.log("¡Tarea interrumpida!");
+                        return;
+                    }
+
                     Simulator.log("Procesando imagen " + n);
 
                     Thread.sleep(Simulator.processTime());
 
                 } finally {
+
                     monitor.release(img);
 
                     Simulator.log("Recursos liberados de Imagen " + n);
                 }
 
+                // VARIANTE 8
+                if (img.scale() && img.resize()) {
+                    Thread.sleep(150);
+                }
+
+                // VARIANTE 9
+                if (getPriority() > 1) {
+                    setPriority(getPriority() - 1);
+                }
+
                 Thread.yield();
+
                 n++;
             }
 
         } catch (InterruptedException e) {
+
             Simulator.log("¡Tarea interrumpida!");
         }
+    }
+
+    // VARIANTE 7
+    public int getTotalScales() {
+
+        int total = 0;
+
+        for (Image img : images) {
+
+            if (img.scale()) {
+                total++;
+            }
+        }
+
+        return total;
+    }
+
+    // VARIANTE 7
+    public int getTotalResizes() {
+
+        int total = 0;
+
+        for (Image img : images) {
+
+            if (img.resize()) {
+                total++;
+            }
+        }
+
+        return total;
     }
 }
