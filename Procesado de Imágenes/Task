@@ -1,0 +1,51 @@
+package tp.practicas;
+
+import java.util.List;
+
+public class Task extends Thread {
+
+    private List<Image> images;
+    private ProcessMonitor monitor;
+
+    public Task(int id, List<Image> images,
+                ProcessMonitor monitor) {
+
+        this.images = images;
+        this.monitor = monitor;
+
+        setName("Task-" + id);
+        setPriority(6);
+    }
+
+    @Override
+    public void run() {
+
+        try {
+            int n = 1;
+
+            for (Image img : images) {
+
+                Simulator.log("Solicitando acceso para Imagen " + n);
+
+                monitor.request(img);
+
+                try {
+                    Simulator.log("Procesando imagen " + n);
+
+                    Thread.sleep(Simulator.processTime());
+
+                } finally {
+                    monitor.release(img);
+
+                    Simulator.log("Recursos liberados de Imagen " + n);
+                }
+
+                Thread.yield();
+                n++;
+            }
+
+        } catch (InterruptedException e) {
+            Simulator.log("¡Tarea interrumpida!");
+        }
+    }
+}
