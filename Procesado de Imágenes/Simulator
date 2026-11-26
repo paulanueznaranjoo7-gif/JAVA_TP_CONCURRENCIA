@@ -1,0 +1,114 @@
+package tp.practicas;
+
+import java.util.*;
+
+public class Simulator {
+    
+    static long tini = System.currentTimeMillis(); //gaurda el momento incial de la simulacion 
+    //para calcular el tiempo despues de imprimir un mensaje
+    
+    private final static Random rand = new Random(); //crea valores aleatorios para crear imagenes
+    private static int expectedScales;
+    private static int expectedResizes;
+    //reescalados y redimensionados q esperamos realizar segun las imagens generadas
+    
+    private final static int MAX_SCALES = 2;
+    private final static int MAX_RESIZES = 2;
+    //constantes que establecen capacidad inicial del sistema
+
+    private final static int N_TASKS = 10;  
+    //indica el num de tareas a crear
+    
+    public static void main(String[] args) {
+        
+        //Creamos monitor compartido
+        
+        ProcessMonitor monitor = new ProcessMonitor(MAX_SCALES, MAX_RESIZES);
+        
+        //Creamos lista de tareas
+        List<Task> tasks = new ArrayList<>();
+        
+        //Creamos las 10 tareas
+        
+        for (int i = 1, i < N_TASKS, i++) {
+            //creamos tarea
+            Task task = new Task(i, createImages(), monitor);
+            tasks.add(task);
+        }
+        
+        for (Task task: tasks) {
+            task.start(); //inicializo hilos
+        }
+        
+        //espero a que terminen los hilos
+        try {
+        for (Task task: tasks) {
+            task.join() //join hace que el hilo que ejcuta main espere a que termine la tarea
+        }
+        }
+        catch (InterruptedException e) {
+            log("main interrupted");
+            return;
+        }
+        
+        //mostrar resultados:
+        
+        log("Número total de reescalados" + monitor.getTotalScales());
+        //no usamos el de task si no el de monitor porque le monitso nos cuenta todos los hilos
+        log("Número total de reescalados" + monitor.getTotalScales());
+        
+        
+        // Para comparar con los números totales de reescalados y
+        // redimensionados obtenidos.
+        log("Número esperado de reescalados: " + expectedScales);
+        log("Número esperado de redimensionados: " + expectedResizes);
+    }
+    
+    /**
+     * Método de utilidades para imprimir mensajes en pantalla con un timestamp asociado.
+     *
+     * @param message mensaje a mostrar por pantalla.
+     */
+    static void log(String message) {
+        long cur=System.currentTimeMillis();
+        String t= String.format("%6.1fs      \033[1;33m%s: %s\033[m\n",
+                (cur-tini)/1000.0, Thread.currentThread().getName(), message);
+        synchronized(System.out) {
+            System.out.print(t);
+        }
+    }    
+    
+    /**
+     * Tiempo que tarda una tarea en procesar una imagen.
+     *
+     * @return milisegundos que tarda en ser procesada una imagen.
+     */
+    public static long processTime() {
+        return 200 + rand.nextInt(151);
+    }
+
+
+    /**
+     * Método que retorna una lista con las imágenes a procesar.
+     *
+     * @return lista de imágenes
+     */
+    private static List<Image> createImages() {
+        ArrayList<Image> images = new ArrayList<>();
+        for (int n = 0; n < 2; n++) {
+            boolean scale = false;
+            boolean resize = false;
+            do {
+                scale = rand.nextBoolean();
+                resize = rand.nextBoolean();
+            } while (!scale && !resize);
+
+            images.add(new Image(scale, resize));
+
+            if (scale) expectedScales++;
+            if (resize) expectedResizes++;
+        }
+
+        return images;
+    }
+}
