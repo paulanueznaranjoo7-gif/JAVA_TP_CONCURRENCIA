@@ -1,0 +1,84 @@
+
+import java.util.*;
+
+public class Jugador extends Thread {
+
+    private boolean expert;
+    private int iterations;
+    private Club club;
+
+    private int neededballs;
+    private int neededsticks;
+
+    private Random rand = new Random();
+
+    public Jugador(int id, boolean expert, int iterations, Club club) {
+
+        this.expert = expert;
+        this.iterations = iterations;
+        this.club = club;
+
+        if (expert) {
+            setName(id + "e");
+        } else {
+            setName(id + "n");
+        }
+    }
+
+    @Override
+    public void run() {
+
+        // Primer try: gestionar las interrupciones
+        try {
+
+            for (int i = 0; i < iterations; i++) {
+
+                // 1. Decidir material necesario
+                if (expert) {
+                    neededballs = 1;
+                    neededsticks = 2 + rand.nextInt(4);
+                } else {
+                    neededballs = 2 + rand.nextInt(4);
+                    neededsticks = 2;
+                }
+
+                // 2. Mostrar mensaje de reserva
+                Simulador.log(getName() + "[" + neededballs
+                        + "," + neededsticks + "] reserva");
+
+                // 3. Reservar material
+                club.reservar(neededballs, neededsticks);
+
+                // Segundo try: garantizar la devolución
+                try {
+
+                    // 4. Mostrar mensaje de juego
+                    Simulador.log(getName() + "[" + neededballs
+                            + "," + neededsticks + "] juega");
+
+                    // 5. Jugar
+                    Thread.sleep(Simulador.tiempoJuego());
+
+                } finally {
+
+                    // 6. Devolver material
+                    club.devolver(neededballs, neededsticks);
+
+                    // 7. Mostrar mensaje de devolución
+                    Simulador.log(getName() + "[" + neededballs
+                            + "," + neededsticks + "] devuelve");
+                }
+
+                // 8. Descansar
+                Thread.sleep(Simulador.tiempoDescanso());
+            }
+
+        } catch (InterruptedException e) {
+
+            Simulador.log(getName() + " interrumpido");
+        }
+    }
+}
+
+
+
