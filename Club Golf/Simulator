@@ -1,0 +1,99 @@
+import java.util.List;
+import java.util.ArrayList;
+
+public class Simulador {
+
+    private static long tini = System.currentTimeMillis();
+
+    private static java.util.Random rand = new java.util.Random();
+    
+    //declaramos variables maximas y minimas
+    
+    private final static int MAX_BALLS = 20;
+    private final static int MAX_STICKS = 20;
+    
+    private static final int N_ITERACIONES = 5;
+    
+    private static final int N_EXPERTOS = 7;
+    private static final int N_NOVATOS = 7;
+
+    public static void main(String[] args) {
+
+        // Complete aquí la simulación
+        List<Jugador> players = new ArrayList<>();
+        
+        Club club = new Club(MAX_BALLS, MAX_STICKS); //creas clase recurso compartido
+        
+        //AQUI ITERAMOS SOBRE 14, LAS 5 ITER VAN EN CLUB
+        //CREAMOS 10 JUGADORES
+        
+        for (int i = 1; i <= (N_EXPERTOS + N_NOVATOS); i++) {
+            
+            //La clse jugador no tiene ninguna lista, pero la clase Smiluator si tiene una lista de los JUGADORES
+            
+            
+            if (i <= N_EXPERTOS) {
+                
+                boolean expert = true;
+                
+                Jugador jugador = new Jugador(i, expert, N_ITERACIONES, club);
+                players.add(jugador);
+            }
+            else {
+                
+                boolean expert = false;
+                
+                Jugador jugador = new Jugador(i, expert, N_ITERACIONES, club);
+                players.add(jugador);
+            }
+            
+            
+        }
+        
+        //iniciamos los hilos
+        
+        for (Jugador jugador : players) {
+            jugador.start();
+        }
+        
+        //esperamos a que terminen
+        
+        try {
+        
+        for (Jugador jugador : players) {
+            jugador.join();
+            
+        }
+        }
+        catch (InterruptedException e) {
+            log("main interrupted");
+            return;
+        }
+
+        log("Termina Simulador.main");
+    }
+
+    // Muestra información en la pantalla
+    public static void log(String message) {
+
+        long cur = System.currentTimeMillis();
+
+        String t = String.format(
+                "%6.1fs      \033[1;33m%s\033[m\n",
+                (cur-tini)/1000.0, message);
+
+        synchronized (System.out) {
+            System.out.print(t);
+        }
+    }
+
+    // Devuelve tiempo de juego en milisegundos
+    public static int tiempoJuego() {
+        return rand.nextInt(1000);
+    }
+
+    // Devuelve tiempo de descanso en milisegundos
+    public static int tiempoDescanso() {
+        return rand.nextInt(1000);
+    }
+}
