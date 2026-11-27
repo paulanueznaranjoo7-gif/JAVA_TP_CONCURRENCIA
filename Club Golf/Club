@@ -1,0 +1,39 @@
+
+public class Club {
+
+    private int availableballs;
+    private int availablesticks;
+    
+    public Club(int balls, int sticks) {
+        this.availableballs = balls;
+        this.availablesticks = sticks;
+    }
+    
+    public synchronized void reservar(int balls, int sticks) throws InterruptedException {
+        
+        while (availableballs < balls ||
+        availablesticks < sticks) {
+            
+            wait();
+        } 
+        
+        availableballs -= balls; //resto la cantidad que voy a reservar
+        availablesticks -= sticks;
+        
+        Simulador.log("Pelotas disponibles : " + availableballs + ", Palos disponibles " +
+        availablesticks);
+    }
+        
+    public synchronized void devolver(int pelotas, int palos) {
+         
+        availablesticks += palos;
+        availableballs += pelotas;
+        
+        Simulador.log("Pelotas disponibles :" + availableballs + "Palos disponibles" + availablesticks);
+        
+        notifyAll(); //avisamos a los hilos de que se han liberado
+            
+    }
+
+}
+
