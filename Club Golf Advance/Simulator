@@ -1,3 +1,5 @@
+package hockey;
+
 import java.util.List;
 import java.util.ArrayList;
 
@@ -7,67 +9,66 @@ public class Simulador {
 
     private static java.util.Random rand = new java.util.Random();
 
-    //declaramos variables maximas y minimas
+    // Constantes de configuración
+    private static final int MAX_BALLS = 30;
+    private static final int MAX_STICKS = 30;
 
-    private final static int MAX_BALLS = 20;
-    private final static int MAX_STICKS = 20;
+    private static final int N_ITERACIONES = 10;
 
-    private static final int N_ITERACIONES = 5;
-    public static final int PROB_ROTURA = 5; //PUBLICAS XQ LAS USAMOS EN OTRAS CLASES
-    public static final int MAX_AFORO = 4;
-
-    private static final int N_EXPERTOS = 7;
+    private static final int N_EXPERTOS = 5;
     private static final int N_NOVATOS = 7;
+
+    // Públicas porque las utilizamos en Club
+    public static final int PROB_ROTURA = 5;
+    public static final int MAX_AFORO = 4;
 
     public static void main(String[] args) {
 
-        // Complete aquí la simulación
+        // 1. Crear el monitor compartido
+        Club club = new Club(MAX_BALLS, MAX_STICKS);
+
+        // 2. Crear la lista de jugadores
         List<Jugador> players = new ArrayList<>();
 
-        Club club = new Club(MAX_BALLS, MAX_STICKS); //creas clase recurso compartido
-
-        //AQUI ITERAMOS SOBRE 14, LAS 5 ITER VAN EN CLUB
-        //CREAMOS 10 JUGADORES
-
+        // 3. Crear los 12 jugadores
         for (int i = 1; i <= (N_EXPERTOS + N_NOVATOS); i++) {
-
-            //La clse jugador no tiene ninguna lista, pero la clase Smiluator si tiene una lista de los JUGADORES
-
 
             if (i <= N_EXPERTOS) {
 
                 boolean expert = true;
 
-                Jugador jugador = new Jugador(i, expert, N_ITERACIONES, club);
+                Jugador jugador = new Jugador(
+                        i, expert, N_ITERACIONES, club);
+
                 players.add(jugador);
-            }
-            else {
+
+            } else {
 
                 boolean expert = false;
 
-                Jugador jugador = new Jugador(i, expert, N_ITERACIONES, club);
+                Jugador jugador = new Jugador(
+                        i, expert, N_ITERACIONES, club);
+
                 players.add(jugador);
             }
-
-
         }
 
-        //iniciamos los hilos
-
+        // 4. Iniciar todos los hilos
         for (Jugador jugador : players) {
+
             jugador.start();
         }
 
-        //esperamos a que terminen
-
+        // 5. Esperar a que terminen todos los hilos
         try {
 
-        for (Jugador jugador : players) {
-            jugador.join();
+            for (Jugador jugador : players) {
 
-        }
-        }
-        catch (InterruptedException e) {
+                jugador.join();
+            }
+
+        } catch (InterruptedException e) {
+
             log("main interrupted");
             return;
         }
@@ -75,7 +76,7 @@ public class Simulador {
         log("Termina Simulador.main");
     }
 
-    // Muestra información en la pantalla
+    // Muestra información en pantalla (ESTO NO SE TOCA)
     public static void log(String message) {
 
         long cur = System.currentTimeMillis();
@@ -89,13 +90,29 @@ public class Simulador {
         }
     }
 
-    // Devuelve tiempo de juego en milisegundos
-    public static int tiempoJuego() {
-        return rand.nextInt(1000);
+    // Tiempo de juego según el tipo de jugador
+    public static int tiempoJuego(boolean expert) {
+
+        if (expert) {
+
+            return rand.nextInt(2001);
+
+        } else {
+
+            return rand.nextInt(701);
+        }
     }
 
-    // Devuelve tiempo de descanso en milisegundos
-    public static int tiempoDescanso() {
-        return rand.nextInt(1000);
+    // Tiempo de descanso según el tipo de jugador
+    public static int tiempoDescanso(boolean expert) {
+
+        if (expert) {
+
+            return rand.nextInt(1000);
+
+        } else {
+
+            return rand.nextInt(1501);
+        }
     }
 }
