@@ -1,0 +1,98 @@
+
+
+import java.util.*;
+
+public class Jugador extends Thread {
+
+    private boolean expert;
+    private int iterations;
+    private Club club;
+
+    private int neededballs;
+    private int neededsticks;
+
+    private Random rand = new Random();
+
+    public Jugador(int id, boolean expert, int iterations, Club club) {
+
+        this.expert = expert;
+        this.iterations = iterations;
+        this.club = club;
+
+        if (expert) {
+            setName(id + "e");
+        } else {
+            setName(id + "n");
+        }
+    }
+
+    @Override
+    public void run() {
+
+        try {
+
+            for (int i = 0; i < iterations; i++) {
+
+                // 1. Decidir material necesario
+                if (expert) {
+                    neededballs = 1;
+                    neededsticks = 3 + rand.nextInt(4);
+                } else {
+                    neededballs = 2 + rand.nextInt(4);
+                    neededsticks = 2;
+                }
+
+                // 2. Mostrar mensaje de reserva
+                Simulador.log(getName() + "[" + neededballs
+                        + "," + neededsticks + "] reserva");
+
+                // 3. Reservar material y esperar pista
+                club.reservar(neededballs, neededsticks);
+
+                try {
+
+                    // 4. Mostrar mensaje de juego
+                    Simulador.log(getName() + "[" + neededballs
+                            + "," + neededsticks + "] juega");
+
+                    // 5. Jugar
+                    Thread.sleep(Simulador.tiempoJuego(expert));
+
+                } finally {
+
+                    // 6. Devolver material
+                    club.devolver(neededballs, neededsticks);
+
+                    // 7. Mostrar mensaje de devolución
+                    Simulador.log(getName() + "[" + neededballs
+                            + "," + neededsticks + "] devuelve");
+                }
+
+                // 8. Mostrar mensaje de descanso
+                Simulador.log(getName() + "[" + neededballs
+                        + "," + neededsticks + "] descansa");
+
+                // 9. Descansar
+                Thread.sleep(Simulador.tiempoDescanso(expert));
+
+                // 10. Cambiar de novato a experto
+                String nombre = getName();
+
+                if (i == 1 && nombre.endsWith("n")) {
+
+                    setName(nombre.substring(
+                            0, nombre.length() - 1) + "e");
+
+                    expert = true;
+
+                    Simulador.log(getName()
+                            + " ahora es jugador experto.");
+                }
+            }
+
+        } catch (InterruptedException e) {
+
+            Simulador.log(getName() + " interrumpido");
+        }
+    }
+}
