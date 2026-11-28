@@ -1,0 +1,100 @@
+
+import java.util.Random;
+
+public class Club {
+
+    private int availableballs;
+    private int availablesticks;
+
+    private int aforo = 0;
+    private Random rand = new Random();
+
+    public Club(int balls, int sticks) {
+
+        this.availableballs = balls;
+        this.availablesticks = sticks;
+    }
+
+    public synchronized void reservar(int balls, int sticks)
+            throws InterruptedException {
+
+        // Esperar hasta tener suficiente material
+        while (availableballs < balls ||
+               availablesticks < sticks) {
+
+            wait();
+        }
+
+        availableballs -= balls;
+        availablesticks -= sticks;
+
+        Simulador.log("Pelotas disponibles: " + availableballs
+                + ", Sticks disponibles: " + availablesticks);
+
+        // Ahora que tiene material, espera turno de pista
+        try {
+
+            while (aforo >= Simulador.MAX_AFORO) {
+                wait();
+            }
+
+            aforo++;
+
+        } catch (InterruptedException e) {
+
+            // Si se interrumpe esperando pista,
+            // recuperamos el material reservado
+            availableballs += balls;
+            availablesticks += sticks;
+
+            Simulador.log("Pelotas disponibles: " + availableballs
+                    + ", Sticks disponibles: " + availablesticks);
+
+            notifyAll();
+
+            throw e;
+        }
+    }
+
+    public synchronized void devolver(int balls, int sticks) {
+
+        // Comprobar la rotura de cada pelota
+        for (int i = 0; i < balls; i++) {
+
+            if (rand.nextInt(100) < Simulador.PROB_ROTURA) {
+
+                Simulador.log("Se ha roto una pelota, quedan "
+                        + availableballs + " pelotas y "
+                        + availablesticks + " sticks");
+
+            } else {
+
+                availableballs++;
+            }
+        }
+
+        // Comprobar la rotura de cada stick
+        for (int i = 0; i < sticks; i++) {
+
+            if (rand.nextInt(100) < Simulador.PROB_ROTURA) {
+
+                Simulador.log("Se ha roto un stick, quedan "
+                        + availableballs + " pelotas y "
+                        + availablesticks + " sticks");
+
+            } else {
+
+                availablesticks++;
+            }
+        }
+
+        // Liberar una plaza de la pista
+        aforo--;
+
+        Simulador.log("Pelotas disponibles: " + availableballs
+                + ", Sticks disponibles: " + availablesticks);
+
+        // Avisar a los hilos que están esperando
+        notifyAll();
+    }
+}
