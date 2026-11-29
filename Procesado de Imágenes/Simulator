@@ -1,8 +1,7 @@
-package tp.practicas;
 
 import java.util.*;
 
-public class Simulator {
+public class Simulador {
 
     static long tini = System.currentTimeMillis();
 
@@ -13,145 +12,177 @@ public class Simulator {
 
     private final static int MAX_SCALES = 2;
     private final static int MAX_RESIZES = 2;
-
     private final static int N_TASKS = 10;
 
     public static void main(String[] args) {
 
-        ProcessMonitor monitor =
-                new ProcessMonitor(MAX_SCALES, MAX_RESIZES);
+        // Creamos monitor compartido
+
+        ProcessMonitor monitor = new ProcessMonitor(MAX_SCALES, MAX_RESIZES);
+
+        // Creamos lista de tareas
 
         List<Task> tasks = new ArrayList<>();
 
-        // Crear las 10 tareas
+        // Creamos las 10 tareas
+
         for (int i = 1; i <= N_TASKS; i++) {
 
-            List<Image> images = createImages();
-
-            Task task = new Task(i, images, monitor);
+            Task task = new Task(i, createImages(), monitor);
 
             tasks.add(task);
         }
 
-        // VARIANTE 1
-        // Tools.startBlockDaemon(monitor);
+        // VARIANTES 1 Y 1.1
+        // Iniciamos daemon de bloqueo y desbloqueo
 
-        // VARIANTE 1.1
         startBlockDaemon(monitor);
 
         // VARIANTE 3.3
+        // Iniciamos daemon de incremento de parámetros
+
         startIncParamsDaemon(monitor, 1, 1, 2);
 
         try {
 
             // VARIANTE 5
-            // Lanzar las primeras cinco tareas
+            // Iniciamos las primeras 5 tareas
+
             for (int i = 0; i < 5; i++) {
+
                 tasks.get(i).start();
             }
 
-            // Esperar a Task-3
-            tasks.get(2).join();
+            // Esperamos a que termine Task-3
 
-            // Lanzar las siguientes cinco tareas
+            tasks.get(2).join(); //espero a que termine tarea 3
+
+            // Iniciamos las siguientes 5 tareas
+
             for (int i = 5; i < N_TASKS; i++) {
-                tasks.get(i).start();
+
+                tasks.get(i).start(); 
+                //nos obliga a cambiar la manera de inicra este ejericio
+                //obtienes tareas en posicion e inicializas
             }
 
-            // VARIANTE 2
-            // Tools.startInterruptDaemon(tasks);
+            // VARIANTES 2 Y 2.1
+            // Iniciamos daemon de interrupciones
 
-            // VARIANTE 2.1
             startInterruptDaemon(tasks);
 
             // VARIANTE 6
-            long inicio = System.currentTimeMillis();
+            // Esperamos un máximo de 3 segundos
+
+            long limite = System.currentTimeMillis() + 3000;
 
             for (Task task : tasks) {
 
-                long restante = 3000 -
-                        (System.currentTimeMillis() - inicio);
+                long restante =
+                        limite - System.currentTimeMillis();
 
                 if (restante > 0) {
+
                     task.join(restante);
                 }
             }
 
-            // Interrumpir las tareas que siguen vivas
+            // Interrumpimos los hilos que siguen vivos
+
             for (Task task : tasks) {
 
                 if (task.isAlive()) {
+
                     task.interrupt();
                 }
             }
 
-            // Esperar a que todas terminen realmente
+            // Esperamos a que todos los hilos terminen
+
             for (Task task : tasks) {
+
                 task.join();
             }
 
         } catch (InterruptedException e) {
 
-            log("main interrumpido");
+            log("main interrupted");
             return;
         }
 
-        // RESULTADOS GLOBALES
+        // RESULTADOS DEL EJERCICIO BÁSICO
+
         log("Número total de reescalados: "
                 + monitor.getTotalScales());
 
         log("Número total de redimensionados: "
                 + monitor.getTotalResizes());
 
-        // VARIANTE 4
-        log("Número total de esperas: "
-                + monitor.getTotalWaits());
-
-        // VARIANTE 4.1
-        log("Número total de esperas únicas: "
-                + monitor.getTotalUniqueWaits());
-
-        // VARIANTE 7
-        for (Task task : tasks) {
-
-            log(task.getName() + " - Reescalados: "
-                    + task.getTotalScales());
-
-            log(task.getName() + " - Redimensionados: "
-                    + task.getTotalResizes());
-        }
-
-        // RESULTADOS ESPERADOS
         log("Número esperado de reescalados: "
                 + expectedScales);
 
         log("Número esperado de redimensionados: "
                 + expectedResizes);
+
+        // VARIANTE 4
+        // Número total de esperas
+
+        log("Número total de esperas: "
+                + monitor.getTotalWaits());
+
+        // VARIANTE 4.1
+        // Número total de esperas únicas
+
+        log("Número total de esperas únicas: "
+                + monitor.getTotalUniqueWaits());
+
+        // VARIANTE 7
+        // Operaciones que necesitó cada tarea
+
+        for (Task task : tasks) {
+
+            log(task.getName()
+                    + " Reescalados: "
+                    + task.getTotalScales()
+                    + " Redimensionados: "
+                    + task.getTotalResizes());
+        }
     }
 
-    // VARIANTE 1.1
+
+    // ==========================================
+    // VARIANTE 1.1: DAEMON DE BLOQUEO
+    // ==========================================
+
     public static void startBlockDaemon(ProcessMonitor monitor) {
 
-        Thread daemon = new Thread(() -> {
+        Thread daemon = new Thread(new Runnable() {
 
-            try {
+            @Override
+            public void run() {
 
-                while (true) {
+                try {
 
-                    monitor.blockProcesses();
+                    while (true) { //como true siempre es verdadero el bcle se repite continuamente
 
-                    try {
-                        Thread.sleep(250);
-                    } finally {
-                        monitor.unblockProcesses();
+                        monitor.blockProcesses(); //bloqueamos procesos
+
+                        try {
+
+                            Thread.sleep(250);
+
+                        } finally {
+
+                            monitor.unblockProcesses();
+                        }
+
+                        Thread.sleep(1000);
                     }
 
-                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+
+                    log("Daemon de bloqueo interrumpido");
                 }
-
-            } catch (InterruptedException e) {
-
-                log("Daemon de bloqueo interrumpido");
             }
         });
 
@@ -159,23 +190,31 @@ public class Simulator {
         daemon.start();
     }
 
-    // VARIANTE 2.1
+
+    // ==========================================
+    // VARIANTE 2.1: DAEMON DE INTERRUPCIONES
+    // ==========================================
+
     public static void startInterruptDaemon(List<Task> tasks) {
 
-        Thread daemon = new Thread(() -> {
+        Thread daemon = new Thread(new Runnable() {
 
-            try {
+            @Override
+            public void run() {
 
-                for (Task task : tasks) {
+                try {
 
-                    Thread.sleep(250);
+                    for (Task task : tasks) {
 
-                    task.interrupt();
+                        Thread.sleep(250);
+
+                        task.interrupt();
+                    }
+
+                } catch (InterruptedException e) {
+
+                    log("Daemon de interrupciones interrumpido");
                 }
-
-            } catch (InterruptedException e) {
-
-                log("Daemon de interrupción interrumpido");
             }
         });
 
@@ -183,28 +222,39 @@ public class Simulator {
         daemon.start();
     }
 
-    // VARIANTE 3.3
+
+    // ==========================================
+    // VARIANTE 3.3: DAEMON DE INCREMENTO
+    // ==========================================
+
     public static void startIncParamsDaemon(
             ProcessMonitor monitor,
             int nMinScales,
             int nMinResizes,
             int inc) {
 
-        Thread daemon = new Thread(() -> {
+        Thread daemon = new Thread(new Runnable() {
 
-            try {
+            @Override
+            public void run() {
 
-                for (int i = 0; i < 2; i++) {
+                try {
 
-                    monitor.incParams(
-                            nMinScales,
-                            nMinResizes,
-                            inc);
+                    // Incrementamos hasta dos veces
+
+                    for (int i = 0; i < 2; i++) {
+
+                        monitor.incParams(
+                                inc,
+                                inc, //llama dos veces al parametro
+                                nMinScales,
+                                nMinResizes);
+                    }
+
+                } catch (InterruptedException e) {
+
+                    log("Daemon de incremento interrumpido");
                 }
-
-            } catch (InterruptedException e) {
-
-                log("Daemon de incremento interrumpido");
             }
         });
 
@@ -212,7 +262,10 @@ public class Simulator {
         daemon.start();
     }
 
+
+    // ==========================================
     // MÉTODOS ORIGINALES DEL PROFESOR
+    // ==========================================
 
     static void log(String message) {
 
@@ -220,19 +273,21 @@ public class Simulator {
 
         String t = String.format(
                 "%6.1fs      \033[1;33m%s: %s\033[m\n",
-                (cur-tini)/1000.0,
-                Thread.currentThread().getName(),
-                message);
+                (cur - tini) / 1000.0,
+                Thread.currentThread().getName(), message);
 
         synchronized (System.out) {
+
             System.out.print(t);
         }
     }
+
 
     public static long processTime() {
 
         return 200 + rand.nextInt(151);
     }
+
 
     private static List<Image> createImages() {
 
@@ -253,6 +308,7 @@ public class Simulator {
             images.add(new Image(scale, resize));
 
             if (scale) expectedScales++;
+
             if (resize) expectedResizes++;
         }
 
