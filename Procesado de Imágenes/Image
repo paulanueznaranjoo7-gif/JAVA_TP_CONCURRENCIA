@@ -1,0 +1,42 @@
+
+/**
+ * Clase ya implementada. No modificarla.
+ * Representa una imagen. Tiene métodos que indican si la
+ * imagen necesita ser reescalada y/o redimensionada.
+ *
+ */
+public class Image {
+
+    private final boolean scaled;
+    private final boolean resized;
+
+    /**
+     * Inicializa la imagen con valores que indican si necesita
+     * ser reescalada y redimensionada.
+     *
+     * @param scaled indica si debe ser reescalada.
+     * @param resized indica si debe ser redimensionada.
+     */
+    public Image(boolean scaled, boolean resized) {
+        this.scaled = scaled;
+        this.resized = resized;
+    }
+
+    /**
+     * Indica si la imagen necesita ser reescalada.
+     *
+     * @return `true` si necesita ser reescalada; `false` en otro caso.
+     */
+    public boolean scale() {
+        return scaled;
+    }
+
+    /**
+     * Indica si la imagen necesita ser redimensionada.
+     *
+     * @return `true` si necesita ser redimensionada; `false` en otro caso.
+     */
+    public boolean resize() {
+        return resized;
+    }
+}
