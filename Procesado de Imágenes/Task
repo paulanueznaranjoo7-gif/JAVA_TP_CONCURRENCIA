@@ -1,109 +1,157 @@
-package tp.practicas;
 
-import java.util.List;
 
-public class Task extends Thread {
+public class ProcessMonitor {
 
-    private List<Image> images;
-    private ProcessMonitor monitor;
+    private int availableScales;
+    private int availableResizes;
 
-    public Task(int id, List<Image> images, ProcessMonitor monitor) {
+    private int totalScales;
+    private int totalResizes;
 
-        this.images = images;
-        this.monitor = monitor;
+    // Variante 1
+    private boolean blocked = false;
 
-        setName("Task-" + id);
+    // Variante 4
+    private int totalWaits;
 
-        // Ejercicio base: setPriority(6);
-        setPriority(10); // Variante 9
+    // Variante 4.1
+    private int totalUniqueWaits;
+
+    public ProcessMonitor(int scales, int resizes) {
+
+        this.availableScales = scales;
+        this.availableResizes = resizes;
+
+        this.totalScales = 0;
+        this.totalResizes = 0;
+
+        this.totalWaits = 0;
+        this.totalUniqueWaits = 0;
     }
 
-    @Override
-    public void run() {
+    public synchronized void request(Image img)
+            throws InterruptedException {
 
-        int n = 1;
+        boolean hasWaited = false;
 
-        try {
+        while (blocked ||
+               (img.scale() && availableScales <= 0) ||
+               (img.resize() && availableResizes <= 0)) {
 
-            for (Image img : images) {
+            // Variante 4: contabilizar esperas
+            if ((img.scale() && availableScales <= 0) ||
+                (img.resize() && availableResizes <= 0)) {
 
-                // VARIANTE 2
-                if (isInterrupted()) {
-                    Simulator.log("¡Tarea interrumpida!");
-                    return;
+                totalWaits++;
+
+                // Variante 4.1: esperas únicas
+                if (!hasWaited) {
+                    totalUniqueWaits++;
+                    hasWaited = true;
                 }
-
-                Simulator.log("Solicitando acceso para Imagen " + n);
-
-                monitor.request(img);
-
-                try {
-
-                    // VARIANTE 2
-                    if (isInterrupted()) {
-                        Simulator.log("¡Tarea interrumpida!");
-                        return;
-                    }
-
-                    Simulator.log("Procesando imagen " + n);
-
-                    Thread.sleep(Simulator.processTime());
-
-                } finally {
-
-                    monitor.release(img);
-
-                    Simulator.log("Recursos liberados de Imagen " + n);
-                }
-
-                // VARIANTE 8
-                if (img.scale() && img.resize()) {
-                    Thread.sleep(150);
-                }
-
-                // VARIANTE 9
-                if (getPriority() > 1) {
-                    setPriority(getPriority() - 1);
-                }
-
-                Thread.yield();
-
-                n++;
             }
 
-        } catch (InterruptedException e) {
-
-            Simulator.log("¡Tarea interrumpida!");
+            wait();
         }
+
+        if (img.scale()) {
+            availableScales--;
+            totalScales++;
+        }
+
+        if (img.resize()) {
+            availableResizes--;
+            totalResizes++;
+        }
+
+        notifyAll();
     }
 
-    // VARIANTE 7
-    public int getTotalScales() {
+    public synchronized void release(Image img) {
 
-        int total = 0;
-
-        for (Image img : images) {
-
-            if (img.scale()) {
-                total++;
-            }
+        if (img.scale()) {
+            availableScales++;
         }
 
-        return total;
+        if (img.resize()) {
+            availableResizes++;
+        }
+
+        notifyAll();
     }
 
-    // VARIANTE 7
-    public int getTotalResizes() {
+    // VARIANTE 1: BLOQUEAR
 
-        int total = 0;
+    public synchronized void blockProcesses() {
+        blocked = true;
+    }
 
-        for (Image img : images) {
+    // VARIANTE 1: DESBLOQUEAR
 
-            if (img.resize()) {
-                total++;
-            }
+    public synchronized void unblockProcesses() {
+        blocked = false;
+        notifyAll();
+    }
+
+    // VARIANTE 3.1: INCREMENTAR PARAMETROS
+
+    public synchronized void incParams(int nScales,
+                                       int nResizes) {
+
+        availableScales += nScales;
+        availableResizes += nResizes;
+
+        notifyAll();
+    }
+
+    // VARIANTE 3.2: DECREMENTAR PARAMETROS
+
+    public synchronized void decParams(int nScales,
+                                       int nResizes) {
+
+        availableScales -= nScales;
+        availableResizes -= nResizes;
+    }
+
+    // VARIANTE 3.3: INCREMENTO CON CONDICION
+
+    public synchronized void incParams(int nScales,
+                                       int nResizes,
+                                       int nMinScales,
+                                       int nMinResizes)
+            throws InterruptedException {
+
+        while (availableScales > nMinScales ||
+               availableResizes > nMinResizes) {
+
+            wait();
         }
 
-        return total;
+        availableScales += nScales;
+        availableResizes += nResizes;
+
+        notifyAll();
+    }
+
+    // GETTERS
+
+    public synchronized int getTotalScales() {
+        return totalScales;
+    }
+
+    public synchronized int getTotalResizes() {
+        return totalResizes;
+    }
+
+    // VARIANTE 4
+
+    public synchronized int getTotalWaits() {
+        return totalWaits;
+    }
+
+    // VARIANTE 4.1
+
+    public synchronized int getTotalUniqueWaits() {
+        return totalUniqueWaits;
     }
 }
