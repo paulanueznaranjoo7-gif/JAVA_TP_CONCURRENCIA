@@ -1,0 +1,58 @@
+import java.util.*;
+
+public class Client extends Thread {
+    
+    private ComputingService computing;
+    private int iterations;
+    
+    private Resources resource;
+    
+    public Client(int id, Resources resource, int iterations, ComputingService computing) {
+        
+        this.iterations = iterations;
+        this.resource = resource;
+        this.computing = computing;
+        
+        setName("Client" + "-" + id);
+    }
+    
+    @Override
+    public void run() {
+        
+        try {
+            
+        for (int i = 0; i < iterations; i++) {
+            
+            if ((!computing.request(resource))) {
+                Simulador.log(getName() + "Recursos fuera de rango", resource);
+                return;
+            }
+            
+            else {
+                Simulador.log(getName() + "Recursos reservados", resource);
+                
+                //no reservo aqui porque ya lo pregunto arriba
+            }
+            //duerme la cpu
+            try {
+                
+                Simulador.log(getName() + "Recursos duerme", resource);
+                
+                Thread.sleep(resource.getCpu());
+            }
+            finally {
+                Simulador.log(getName() + "Recursos liberados", resource);
+                
+                computing.release(resource);
+            }
+            Thread.yield();
+            
+        }
+        }
+        catch (InterruptedException e) {
+            Simulador.log("Client interrupted", resource);
+            return;
+        }
+    }
+    
+}
