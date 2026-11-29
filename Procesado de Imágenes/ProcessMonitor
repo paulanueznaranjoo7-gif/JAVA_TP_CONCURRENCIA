@@ -1,25 +1,30 @@
-package tp.practicas;
+
 
 public class ProcessMonitor {
 
     private int availableScales;
     private int availableResizes;
+
     private int totalScales;
     private int totalResizes;
 
     // Variante 1
-    private boolean blocked;
+    private boolean blocked = false;
 
-    // Variantes 4 y 4.1
+    // Variante 4
     private int totalWaits;
+
+    // Variante 4.1
     private int totalUniqueWaits;
 
-    public ProcessMonitor(int nScales, int nResizes) {
-        this.availableScales = nScales;
-        this.availableResizes = nResizes;
+    public ProcessMonitor(int scales, int resizes) {
+
+        this.availableScales = scales;
+        this.availableResizes = resizes;
+
         this.totalScales = 0;
         this.totalResizes = 0;
-        this.blocked = false;
+
         this.totalWaits = 0;
         this.totalUniqueWaits = 0;
     }
@@ -29,17 +34,17 @@ public class ProcessMonitor {
 
         boolean hasWaited = false;
 
-        while (blocked
-            || (img.scale() && availableScales <= 0)
-            || (img.resize() && availableResizes <= 0)) {
+        while (blocked ||
+               (img.scale() && availableScales <= 0) ||
+               (img.resize() && availableResizes <= 0)) {
 
-            // Variante 4
-            if ((img.scale() && availableScales <= 0)
-                || (img.resize() && availableResizes <= 0)) {
+            // Variante 4: contabilizar esperas
+            if ((img.scale() && availableScales <= 0) ||
+                (img.resize() && availableResizes <= 0)) {
 
                 totalWaits++;
 
-                // Variante 4.1
+                // Variante 4.1: esperas únicas
                 if (!hasWaited) {
                     totalUniqueWaits++;
                     hasWaited = true;
@@ -75,26 +80,20 @@ public class ProcessMonitor {
         notifyAll();
     }
 
-    public synchronized int getTotalScales() {
-        return totalScales;
-    }
-
-    public synchronized int getTotalResizes() {
-        return totalResizes;
-    }
-
-    // VARIANTE 1
+    // VARIANTE 1: BLOQUEAR
 
     public synchronized void blockProcesses() {
         blocked = true;
     }
+
+    // VARIANTE 1: DESBLOQUEAR
 
     public synchronized void unblockProcesses() {
         blocked = false;
         notifyAll();
     }
 
-    // VARIANTE 3.1
+    // VARIANTE 3.1: INCREMENTAR PARAMETROS
 
     public synchronized void incParams(int nScales,
                                        int nResizes) {
@@ -105,34 +104,43 @@ public class ProcessMonitor {
         notifyAll();
     }
 
-    // VARIANTE 3.2
+    // VARIANTE 3.2: DECREMENTAR PARAMETROS
 
     public synchronized void decParams(int nScales,
                                        int nResizes) {
 
         availableScales -= nScales;
         availableResizes -= nResizes;
-
-        notifyAll();
     }
 
-    // VARIANTE 3.3
+    // VARIANTE 3.3: INCREMENTO CON CONDICION
 
-    public synchronized void incParams(int nMinScales,
-                                       int nMinResizes,
-                                       int inc)
+    public synchronized void incParams(int nScales,
+                                       int nResizes,
+                                       int nMinScales,
+                                       int nMinResizes)
             throws InterruptedException {
 
-        while (availableScales > nMinScales
-            || availableResizes > nMinResizes) {
+        while (availableScales > nMinScales ||
+               availableResizes > nMinResizes) {
 
             wait();
         }
 
-        availableScales += inc;
-        availableResizes += inc;
+        availableScales += nScales;
+        availableResizes += nResizes;
 
         notifyAll();
+    }
+
+    // GETTERS
+
+    public synchronized int getTotalScales() {
+        return totalScales;
+    }
+
+    public synchronized int getTotalResizes() {
+        return totalResizes;
     }
 
     // VARIANTE 4
