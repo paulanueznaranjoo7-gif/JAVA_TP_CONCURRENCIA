@@ -1,0 +1,57 @@
+
+public class ComputingService {
+    
+    private long maxCpu;
+    private int maxMem;
+    
+    private long available_cpu;
+    private int available_mem;
+    
+    private long totalCpu = 0;
+    private int totalMem = 0;
+    
+    
+    public ComputingService(long cpu, int mem) {
+        
+        this.maxCpu = cpu;
+        this.maxMem = mem;
+        
+        this.available_cpu = cpu;
+        this.available_mem = mem;
+    }
+    
+    public synchronized boolean request(Resources res) throws InterruptedException{
+        
+        if (maxCpu < res.getCpu() || maxMem < res.getMem()) {
+            return false;
+        }
+        
+        while (this.available_cpu < res.getCpu() || this.available_mem < res.getMem()) {
+           
+            wait();
+        }
+        totalCpu += res.getCpu();
+        totalMem += res.getMem();
+        available_cpu -= res.getCpu();
+        available_mem -= res.getMem();
+        return true;
+    }
+    
+    public synchronized void release(Resources res) {
+        available_cpu += res.getCpu();
+        available_mem += res.getMem();
+        
+        notifyAll();
+    }
+    
+    public Resources getServedResources() {
+        
+        Resources resource = new Resources(totalCpu, totalMem);
+        return resource;
+        
+    }
+    
+    
+
+}
+
