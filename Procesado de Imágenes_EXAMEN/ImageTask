@@ -1,0 +1,52 @@
+import java.util.*;
+
+public class ImageTask extends Thread {
+
+    private List<Image> images;
+    private ProcessMonitor monitor;
+
+    public ImageTask(int id, List<Image> images, ProcessMonitor monitor) {
+
+        setName("Task-" + id);
+
+        this.images = images;
+        this.monitor = monitor;
+    }
+
+    @Override
+    public void run() {
+
+        try {
+
+            for (int i = 0; i < images.size(); i++) {
+
+                Simulator.log(getName() 
+                    + ": Solicitando accesos imagen " + i);
+
+                monitor.request(images.get(i));
+
+                try {
+
+                    Simulator.log(getName() 
+                        + ": Procesando imagen " + i);
+
+                    Thread.sleep(Simulator.processTime());
+
+                } finally {
+
+                    monitor.release(images.get(i));
+
+                    Simulator.log(getName() 
+                        + ": Recursos liberados imagen " + i);
+                }
+
+                Thread.yield();
+            }
+
+        } catch (InterruptedException e) {
+
+            Simulator.log(getName() + " interrupted");
+            return;
+        }
+    }
+}
