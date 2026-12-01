@@ -1,0 +1,66 @@
+public class WashMonitor{
+    
+    private int available_washes;
+    private int available_vacuum;
+    
+    private int totalWash;
+    private int totalVacuum;
+    private int TotalUniqueWaits;
+    
+    
+    public WashMonitor(int wash, int vacuum){
+        this.available_washes = wash;
+        this.available_vacuum = vacuum;
+    }
+    
+    public synchronized void request(Vehicle vehicle) throws InterruptedException{
+        
+        boolean wait = false;
+        
+        while (vehicle.wash() && (available_washes == 0) ||
+        vehicle.vacuum() && (available_vacuum == 0)) {
+            
+            if (!wait) {
+                TotalUniqueWaits++;
+                wait = true;
+            }
+            
+            
+            wait();
+        }
+        
+        if (vehicle.wash()) {
+            available_washes --;
+            totalWash ++;
+        }
+        
+        if (vehicle.vacuum()) {
+            available_vacuum --;
+            totalVacuum ++;
+        }
+    }
+    
+    public synchronized void release(Vehicle vehicle)  {
+        
+        if (vehicle.wash()) {
+            available_washes ++;
+        }
+        if (vehicle.vacuum()) {
+            available_vacuum ++;
+        }
+        notifyAll();
+        
+    }
+    
+    public synchronized int getTotalWash() {
+        return totalWash;
+    }
+    
+    public synchronized int getTotalVacuum() {
+        return totalVacuum;
+    }
+}
+
+
+
+
