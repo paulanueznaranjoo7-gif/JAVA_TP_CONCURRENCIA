@@ -1,0 +1,145 @@
+import java.util.*;
+
+public class Simulator {
+
+    private static long tini = System.currentTimeMillis();
+
+    private static final Random rand = new Random();
+
+    private static final int N_WORKERS = 10;
+    private static final int N_VEHICLES = 5;
+
+    private static final int MAX_WASH = 3;
+    private static final int MAX_VACUUM = 2;
+
+    private static int expectedWash;
+    private static int expectedVacuum;
+
+
+    public static void main(String[] args) {
+
+        // Crear monitor
+        WashMonitor monitor = new WashMonitor(MAX_WASH, MAX_VACUUM);
+        // Crear lista de empleados
+        List<Worker> workers = new ArrayList<>();
+        // Crear los 10 empleados
+        for (int i = 0; i < N_WORKERS; i++) {
+            Worker workert = new Worker(i, createVehicles(), monitor);
+            //son listas asi que no poenmos Arrays.asList()
+            workers.add(workert);
+        }
+        // Iniciar los empleados
+        for (Worker workert : workers) {
+            workert.start();
+        }
+
+        // Iniciar daemon
+        startInterruptDaemon(workers);
+
+        // Esperar a que terminen los empleados
+        try {
+            for (Worker workert : workers) {
+                workert.join();
+            }
+        }
+        catch (InterruptedException e) {
+            log("interrupted main");
+            return;
+        }
+
+
+        // Mostrar resultados finales
+        log("Nº lavados reservados: " + expectedWash + "Nº aspirados reservados" + expectedVacuum
+        + "Nº total lavados: " + monitor.getTotalWash() + "Nº aspirados totales" + 
+        monitor.getTotalVacuum());
+
+    }
+    
+    // VARIANTE (HILO DAEMON)
+     public static void startInterruptDaemon(List<Worker> workers) {
+            
+            Thread daemon = new Thread (new Runnable() {
+                
+                @Override
+                public void run() {
+                
+                for (Worker workert : workers) {
+                    
+                    try { //como dormimos usamos try por si excepcion
+                        Thread.sleep(500);
+                        
+                        //el enunciado dice que solamente debes interrumpir
+                        //a los empleados que sigan ejecutándose.
+                        if (workert.isAlive()) {
+                            workert.interrupt();
+                            log(workert.getName() + " has been interrupted");
+                        }
+                        
+                        
+                    }
+                    catch (InterruptedException e) {
+                        log(workert + "has been interrupted");
+                        return;
+                    }
+                }
+                }
+            });
+            daemon.setDaemon(true);
+            daemon.start();
+        }
+    
+
+
+    /**
+     * Imprime un mensaje con un timestamp.
+     */
+    public static void log(String message) {
+
+        long cur = System.currentTimeMillis();
+
+        String t = String.format("%6.1fs %s\n",
+                (cur - tini) / 1000.0, message);
+
+        synchronized (System.out) {
+            System.out.print(t);
+        }
+    }
+
+
+    /**
+     * Retorna el tiempo necesario para atender un vehículo.
+     */
+    public static long serviceTime() {
+
+        return 300 + rand.nextInt(401);
+    }
+
+
+    /**
+     * Crea una lista de vehículos con servicios aleatorios.
+     */
+    private static List<Vehicle> createVehicles() {
+
+        List<Vehicle> vehicles = new ArrayList<>();
+
+        for (int i = 0; i < N_VEHICLES; i++) {
+
+            boolean wash;
+            boolean vacuum;
+
+            do {
+
+                wash = rand.nextBoolean();
+                vacuum = rand.nextBoolean();
+
+            } while (!wash && !vacuum);
+
+            vehicles.add(new Vehicle(wash, vacuum));
+
+            if (wash) expectedWash++;
+            if (vacuum) expectedVacuum++;
+        }
+
+        return vehicles;
+    }
+}
