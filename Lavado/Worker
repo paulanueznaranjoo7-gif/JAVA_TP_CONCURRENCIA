@@ -1,0 +1,60 @@
+import java.util.*;
+
+public class Worker extends Thread{
+    
+    private WashMonitor monitor;
+    private List<Vehicle> vehicles;
+    
+    public Worker(int id, List<Vehicle> vehicles, WashMonitor monitor) {
+        
+        this.vehicles = vehicles;
+        this.monitor = monitor;
+        
+        setName("Worker -" + id);
+        setPriority(7);
+    }
+    
+    @Override
+    public void run() { 
+        
+        //para la interrupcion, comorobarmos 2 veces: una para solicutar y otra para procesar
+        
+        try {
+          
+            for (int i = 0; i < vehicles.size(); i++) {
+                
+                if (isInterrupted()) {
+                    throw new InterruptedException();
+                }
+              
+              Simulator.log(getName() + "solicitando recursos para vehiculo" + (i + 1));
+              
+              monitor.request(vehicles.get(i));
+              
+              try {
+                  
+                  if (isInterrupted()) {
+                    throw new InterruptedException(); 
+                  }
+              
+                Simulator.log(getName() + "solicitando recursos para vehiculo" + i);
+                
+                Thread.sleep(Simulator.serviceTime());
+               }
+                finally {
+                   
+                   Simulator.log(getName() + "solicitando liberados del vehiculo" + i);
+                   
+                   monitor.release(vehicles.get(i));
+               }
+                Thread.yield();
+            }
+       }
+        catch (InterruptedException e) {
+          Simulator.log(getName() + "interrupted");
+        }
+        
+    }
+}
+
+
