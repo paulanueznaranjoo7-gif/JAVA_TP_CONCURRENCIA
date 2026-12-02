@@ -1,0 +1,132 @@
+import java.util.*;
+
+public class Simulator {
+
+	static long tini = System.currentTimeMillis();
+
+	private static final Random rand = new Random();
+
+	private static final int MAX_LIFTS = 8;
+	private static final int MAX_TOOLS = 12;
+
+	private static final int N_JUNIORS = 5;
+	private static final int N_SENIORS = 5;
+
+	private static final int N_ITERATIONS = 5;
+
+	public static void main(String[] args) {
+
+		// Crear taller
+		Workshop workshop = new Workshop(MAX_LIFTS, MAX_TOOLS);
+		// Crear lista de mecánicos
+		List<Worker> workers = new ArrayList<>();
+
+		// Crear los 5 mecánicos junior
+		for (int i = 0; i < (N_SENIORS); i++) {
+			boolean senior = false;
+			Worker worker = new Worker(i, senior, N_ITERATIONS, workshop);
+			worker.setPriority(10);
+			workers.add(worker);
+		}
+
+		// Crear los 5 mecánicos senior
+		for (int i = 5; i < (N_SENIORS + N_JUNIORS); i++) {
+			boolean senior = true;
+			Worker worker = new Worker(i, senior, N_ITERATIONS, workshop);
+			worker.setPriority(1);
+			workers.add(worker);
+		}
+
+        startIncParamsDaemon(workshop, 2, 3, 2);
+
+		for (int i = 0; i < (N_SENIORS); i++) {
+			workers.get(i).start();
+		}
+
+		for (int i = 5; i < (N_SENIORS + N_JUNIORS); i++) {
+			workers.get(i).start();
+		}
+
+		try {
+			for (Worker worker : workers) {
+				worker.join();
+			}
+		}
+		catch (InterruptedException e) {
+			log("main interrupted");
+			return;
+		}
+		// Completar la simulación
+
+
+		// Mostrar resultados finales
+
+	}
+
+	public static void startIncParamsDaemon(
+	    Workshop workshop, int minLifts, int minTools, int inc) {
+
+		Thread daemon = new Thread(new Runnable() {
+
+			@Override
+			public void run() {
+
+				try {
+
+					for (int i = 0; i < 2; i++) {
+
+						workshop.incParamsWhenPossible(
+						    minLifts, minTools, inc);
+
+						log("Recursos incrementados");
+					}
+
+				} catch (InterruptedException e) {
+					log("Daemon interrupted");
+					return;
+				}
+			}
+		});
+
+		daemon.setDaemon(true);
+		daemon.start();
+	}
+	/**
+	 * Imprime un mensaje con un timestamp.
+	 */
+	static void log(String message) {
+
+		long cur = System.currentTimeMillis();
+
+		String t = String.format(
+		               "%6.1fs %s: %s\n",
+		               (cur - tini) / 1000.0,
+		               Thread.currentThread().getName(),
+		               message);
+
+		synchronized (System.out) {
+			System.out.print(t);
+		}
+	}
+
+	/**
+	 * Tiempo de reparación: entre 300 y 700 ms.
+	 */
+	public static long repairTime() {
+		return 300 + rand.nextInt(401);
+	}
+
+	/**
+	 * Tiempo de descanso: entre 100 y 300 ms.
+	 */
+	public static long restTime() {
+		return 100 + rand.nextInt(201);
+	}
+
+	/**
+	 * Número de herramientas que necesita un senior.
+	 */
+	public static int createTools() {
+		return 2 + rand.nextInt(3);
+	}
+}
