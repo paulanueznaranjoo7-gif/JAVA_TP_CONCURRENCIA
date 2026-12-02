@@ -1,0 +1,62 @@
+public class Workshop{
+    
+    private int available_lifts;
+    private int available_tools;
+    private int TotalRepairs = 0;
+    private int TotalTools = 0;
+    
+    public Workshop(int lifts, int tools) {
+        this.available_lifts = lifts;
+        this.available_tools = tools;
+    }
+    
+    public synchronized void request(int nTools) throws InterruptedException{
+        
+        while (available_lifts == 0 || available_tools < nTools) {
+            
+            wait();
+        }
+        
+        available_lifts --;
+        available_tools -= nTools;
+        TotalTools += nTools;
+        TotalRepairs ++;
+        
+        notifyAll();
+    }
+
+    public synchronized void release(int nTools) {
+        
+        available_tools += nTools;
+        available_lifts ++;
+        
+        notifyAll();
+        
+    }
+    
+    public synchronized int getTotalRepairs() {
+        return TotalRepairs;
+    }
+    
+    public synchronized int getTotalTools() {
+        return TotalTools;
+    }
+
+    public synchronized void incParamsWhenPossible(int minLifts, int minTools, int inc) throws InterruptedException{
+        
+        while (available_lifts > minLifts || available_tools > minTools) {
+            
+            wait();
+        }
+        
+        available_lifts += inc;
+        available_tools += inc;
+        
+        Simulator.log("Recursos incremented");
+        notifyAll();
+    }
+}
+
+
+
+
