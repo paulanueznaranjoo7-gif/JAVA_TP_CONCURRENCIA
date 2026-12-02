@@ -1,0 +1,67 @@
+import java.util.*;
+public class Worker extends Thread{
+    
+    private boolean senior;
+    private int iterations;
+    private Workshop workshop;
+    
+    private int neededlifts;
+    private int neededtools;
+    private Random rand = new Random();
+    
+    
+    public Worker(int id, boolean senior, int iterations, Workshop workshop) {
+        
+        this.senior = senior;
+        this.iterations = iterations;
+        this.workshop = workshop;
+        
+        setName("Worker-" + id);
+    }
+    
+    @Override
+    public void run() {
+        
+        try {
+        
+        for (int i = 0; i < iterations; i++) {
+            
+            if (isInterrupted()) {
+                throw new InterruptedException();
+            }
+            
+            if (this.senior) {
+                neededlifts = 1;
+                neededtools = 2 + rand.nextInt(3);
+            }
+            else {
+                neededlifts = 1;
+                neededtools = 1;
+            }
+            
+            Simulator.log("Recursos solicitados" + neededlifts + neededtools);
+            
+            workshop.request(neededtools);
+            
+            try {
+                Thread.sleep(Simulator.repairTime());
+            }
+            finally {
+                workshop.release(neededtools);
+            }
+            Thread.sleep(Simulator.restTime());
+            Thread.yield();
+            
+        }
+        
+        }
+        catch (InterruptedException e) {
+            Simulator.log(getName() + "interrupted");
+            return;
+        }
+    }
+    
+    public boolean isSenior() {
+        return senior;
+    }
+}
