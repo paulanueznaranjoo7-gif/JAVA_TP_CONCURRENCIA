@@ -1,0 +1,142 @@
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.*;
+
+/*
+Uso de IA: Se ha utilizado IA como apoyo para comprender la construcción del 
+diálogo, el  JComboBox y los eventos de los botones.
+ */
+
+public class EnrollStudentDialog extends JDialog {
+
+    private boolean accepted = false;
+    private JComboBox<Course> courseComboBox;
+    
+    public EnrollStudentDialog(JFrame owner, Student student, Collection<Course> courses) {
+        super(owner, true);
+
+        setTitle("Matricular estudiante");
+
+        JPanel contentPane = (JPanel) getContentPane();
+
+        contentPane.setBorder(
+            BorderFactory.createEmptyBorder(10, 10, 10, 10)
+        );
+
+        JPanel mainPane = new JPanel();
+        mainPane.setLayout(new BoxLayout(mainPane, BoxLayout.Y_AXIS));
+
+        // Panel que muestra el nombre del estudiante
+        JPanel studentPane = new JPanel();
+        studentPane.setLayout(new BoxLayout(studentPane, BoxLayout.Y_AXIS));
+
+        JLabel studentLabel = new JLabel("Estudiante:");
+        studentLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        studentPane.add(studentLabel);
+
+        studentPane.add(Box.createVerticalStrut(5));
+
+        JTextField studentField = new JTextField(25);
+        studentField.setText(student.getName());
+
+        // El nombre del estudiante no se puede modificar
+        studentField.setEditable(false);
+        studentField.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        studentPane.add(studentField);
+        mainPane.add(studentPane);
+
+        mainPane.add(Box.createVerticalStrut(15));
+
+        // Panel para seleccionar la asignatura
+        JPanel coursePane = new JPanel();
+        coursePane.setLayout(new BoxLayout(coursePane, BoxLayout.Y_AXIS));
+
+        JLabel courseLabel = new JLabel("Asignatura:");
+        courseLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        coursePane.add(courseLabel);
+
+        coursePane.add(Box.createVerticalStrut(5));
+
+        // Mostramos las asignaturas disponibles en el JComboBox
+        courseComboBox = new JComboBox<>(
+            courses.toArray(new Course[0])
+        );
+
+        courseComboBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        courseComboBox.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, 30)
+        );
+
+        // Inicialmente no hay ninguna asignatura seleccionada
+        courseComboBox.setSelectedIndex(-1);
+
+        coursePane.add(courseComboBox);
+        mainPane.add(coursePane);
+
+        mainPane.add(Box.createVerticalStrut(15));
+        mainPane.add(new JSeparator(JSeparator.HORIZONTAL));
+
+        // Panel con los botones
+        JPanel buttonPane = new JPanel();
+        buttonPane.setLayout(new FlowLayout(FlowLayout.RIGHT));
+
+        JButton cancelButton = new JButton("Cancelar");
+        buttonPane.add(cancelButton);
+
+        // Cancela la operacion y cierra el dialogo
+        cancelButton.addActionListener(e -> {
+            accepted = false;
+            dispose();
+        });
+
+        JButton confirmButton = new JButton("Aceptar");
+        buttonPane.add(confirmButton);
+
+        // Comprueba que se ha seleccionado una asignatura
+        confirmButton.addActionListener(e -> {
+
+            if (courseComboBox.getSelectedItem() == null) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Debe seleccionar una asignatura",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+                );
+
+            } else {
+
+                accepted = true;
+                dispose();
+            }
+        });
+
+        mainPane.add(buttonPane);
+        contentPane.add(mainPane);
+
+        // Configuramos y mostramos el dialogo
+        setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        setResizable(false);
+
+        pack();
+        setLocationRelativeTo(owner);
+        setVisible(true);
+    }
+    // TODO: completar cuadro de diálogo.
+
+    public boolean isAccepted() {
+        return accepted; // TODO: Implementar la lógica para determinar si se ha pulsado "Aceptar"
+    }
+
+    public Course getCourse() { // TODO: Implementar la lógica para obtener la asignatura seleccionada
+
+    if (!accepted) {
+        return null;
+    }
+
+    return (Course) courseComboBox.getSelectedItem();
+    }
+}
