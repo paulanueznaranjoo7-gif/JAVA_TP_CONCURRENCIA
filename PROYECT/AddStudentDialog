@@ -1,0 +1,157 @@
+
+import javax.swing.*;
+import java.awt.*;
+
+/*
+Uso de IA: Se ha recibido ayuda para comprender la validación del nombre y el 
+funcionamiento de los eventos.
+*/
+
+public class AddStudentDialog extends JDialog {
+    
+    private boolean accepted = false;
+    
+    private JTextField idField;
+    private JTextField nameField;
+    private JCheckBox erasmusCheckBox;
+
+    public AddStudentDialog(JFrame owner, Student student) {
+        super(owner, true);
+        if (student == null) {
+            setTitle("Añadir estudiante");
+        } else {
+            setTitle("Modificar estudiante");
+        }
+
+        JPanel contentPane = (JPanel)getContentPane();
+        contentPane.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // TODO: Añadir los controles para introducir los datos del estudiante
+        JPanel addPane = new JPanel();
+        addPane.setLayout(new BoxLayout(addPane, BoxLayout.Y_AXIS));
+        
+        JPanel idPane = new JPanel();
+        idPane.setLayout(new FlowLayout(FlowLayout.LEFT));
+        
+        JLabel idLabel = new JLabel("ID:");
+        idPane.add(idLabel);
+        
+        idField = new JTextField(8);
+        idField.setEditable(false); // El identificador se genera automaticamente
+        idPane.add(idField);
+        addPane.add(idPane);
+        
+        JPanel namePane = new JPanel();
+        namePane.setLayout(new FlowLayout(FlowLayout.LEFT));
+        
+        JLabel nameLabel = new JLabel("Nombre:");
+        namePane.add(nameLabel);
+        
+        nameField = new JTextField(20);
+        namePane.add(nameField);
+        
+        addPane.add(namePane);
+        
+        JPanel erasmusPane = new JPanel();
+        erasmusPane.setLayout(new FlowLayout(FlowLayout.LEFT));
+        
+        erasmusCheckBox = new JCheckBox("Erasmus");
+        erasmusPane.add(erasmusCheckBox);
+        
+        addPane.add(erasmusPane);
+        
+        // Si modificamos un estudiante, mostramos sus datos actuales
+        if (student != null) {
+        
+            idField.setText(String.valueOf(student.getId()));
+        
+            nameField.setText(student.getName());
+        
+            erasmusCheckBox.setSelected(student.isErasmus());
+        }
+
+        addPane.add(new JSeparator(JSeparator.HORIZONTAL));
+
+        JPanel buttonPane = new JPanel();
+        buttonPane.setLayout(new FlowLayout(FlowLayout.RIGHT));
+        
+        JButton cancelButton = new JButton("Cancelar");
+        buttonPane.add(cancelButton);
+        
+        //para isAccepted devuelva false (NO se ha pulsado "Aceptar")
+        cancelButton.addActionListener(e -> {
+            dispose();
+        });
+        
+        JButton confirmButton = new JButton("Aceptar");
+        buttonPane.add(confirmButton);
+        
+        //para isAccepted devuelva true (se ha pulsado "Aceptar")
+        confirmButton.addActionListener(e -> {
+            if (nameField.getText().trim().isEmpty()) { //trim() para quitar espacios en blanco
+                JOptionPane.showMessageDialog(this, "El nombre no puede estar vacío", "Error", JOptionPane.ERROR_MESSAGE);   
+            }
+            else {
+                accepted = true;
+                dispose();
+            }
+        });
+        
+        addPane.add(buttonPane);
+        
+        contentPane.add(addPane);
+
+        setResizable(false);
+        setLocationRelativeTo(owner);
+
+        setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        pack();
+        setVisible(true);
+    }
+
+    /**
+     * Indica si el usuario ha pulsado el botón "Aceptar" para confirmar la creación del estudiante.
+     *
+     * @return true si se ha pulsado "Aceptar", false en caso contrario.
+     */
+    public boolean isAccepted() {
+        return accepted; // TODO: Implementar la lógica para determinar si se ha pulsado "Aceptar"
+    }
+
+    /**
+     * Retorna el identificador del estudiante creado.
+     * Note que este método solo debe ser invocado si isAccepted() retorna true.
+     *
+     * @return Identificador del estudiante; o null si no se ha creado ningún estudiante.
+     */
+    public Integer getStudentId() {
+        //return Integer.valueOf(idField.getText());
+        
+        if (idField.getText().isEmpty()) { // Si estamos añadiendo, el ID todavia no esta asignado
+            return null;
+        }
+        
+        return Integer.valueOf(idField.getText()); // TODO: Implementar la lógica para obtener el identificador del estudiante
+    }
+
+    /**
+     * Retorna el nombre del estudiante creado.
+     * Note que este método solo debe ser invocado si isAccepted() retorna true.
+     *
+     * @return Nombre del estudiante; o null si no se ha creado ningún estudiante.
+     */
+    public String getStudentName() {
+        return nameField.getText().trim(); // TODO: Implementar la lógica para obtener el nombre del estudiante
+    }
+
+    /**
+     * Indica si el estudiante creado es Erasmus o no.
+     * Note que este método solo debe ser invocado si isAccepted() retorna true.
+     *
+     * @return true si el estudiante es Erasmus, false en caso contrario.
+     */
+    public boolean isErasmus() {
+        return erasmusCheckBox.isSelected(); // TODO: Implementar la lógica para determinar si el estudiante es Erasmus
+    }
+
+}
