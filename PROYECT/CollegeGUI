@@ -5,859 +5,859 @@ import java.util.*;
 
 
 /* Uso de Inteligencia Artificial:
-Se ha utilizado IA como apoyo para comprender los contenidos de interfaces 
-gráficas con Java Swing, resolver dudas sobre los eventos y detectar errores en 
-el código. También se ha utilizado para proponer mejoras y ayudar a completar 
-funcionalidades de la interfaz gráfica. 
+Se ha utilizado IA como apoyo para comprender los contenidos de interfaces
+gráficas con Java Swing, resolver dudas sobre los eventos y detectar errores en
+el código. También se ha utilizado para proponer mejoras y ayudar a completar
+funcionalidades de la interfaz gráfica.
 
 Los métodos propuestos por la IA fueron:
-updateStudentsList(), updateStudentInfo(), updateCoursesList(), addStudent(), 
-modifyStudent(), deleteStudent(), enrollStudent(). 
+updateStudentsList(), updateStudentInfo(), updateCoursesList(), addStudent(),
+modifyStudent(), deleteStudent(), enrollStudent().
 Los cuales nos ayudaron a mejorar y facilitar la comprension y calidad del código.
 */
 public class CollegeGUI extends JFrame {
-    
-    //JFRAME : CLASE PADRE QUE REPRESENTA UNA VENTANA
 
-    // Datos del centro educativo
-    private static final OfferedCourses offeredCourses = new OfferedCourses();
-    //OBJETO ENCARGADO DE GESTIOANR TODAS LAS ASIGNATURAS DEL CENTRO EDUCATIVO
-    // PREGUNTA: DE DONDE SALE "OfferedCourses" COMO TIPO DE OBJETO SINO TENGO NINGUNA CLASE ASI?
+	//JFRAME : CLASE PADRE QUE REPRESENTA UNA VENTANA
 
-    private static final EnrolledStudents enrolledStudents = new EnrolledStudents();
-    //LO MISMO, PERO PARA ESTUDIANTES REGISTRADOS
+	// Datos del centro educativo
+	private static final OfferedCourses offeredCourses = new OfferedCourses();
+	//OBJETO ENCARGADO DE GESTIOANR TODAS LAS ASIGNATURAS DEL CENTRO EDUCATIVO
+	// PREGUNTA: DE DONDE SALE "OfferedCourses" COMO TIPO DE OBJETO SINO TENGO NINGUNA CLASE ASI?
 
-    // Area de texto para mostrar las asignaturas
-    //DECLARO, PERO CREO MÁS ABAJO
-    private JTextArea coursesTextArea;
-    // Lista para mostrar los estudiantes
-    private JList<Student> studentsList;
-    
-     //NO ENTIEDO MUY BIEN ESTA LINEA 
-    // Modelo con los datos del JList de estudiantes
-    private final DefaultListModel<Student> listModel = new DefaultListModel<>();
-    
-    // Area donde se muestran las asignaturas del estudiante seleccionado
-    private JTextArea studentCoursesTextArea;
-    
-    // Campos que muestran los datos del estudiante seleccionado
-    //PERMITE MOSTRAR LINEA DE TEXTO
-    private JTextField idTextField;
-    private JTextField nameTextField;
-    
-    //SIRVE PARA MARCAR O DESMARCAR 
-    private JCheckBox erasmusCheckBox;
-    //NO ENTENDI LA PREGUNTA DE QUE PORQUE NO CREO AQUI EL BOTON DE AÑADIR
-    
-    // Botones que se activan al seleccionar un estudiante
-    private JButton modifyStudentButton;
-    private JButton deleteStudentButton;
-    private JButton enrollStudentButton;
-    
-    // Opciones del menu que se activan al seleccionar un estudiante
-    //Son las mismas acciones anteriores, pero correspondientes al menú superior.""
-    //COMO QUE MENU SUPERIOR? HAY INFERIOR?
-    //QUE HACXE JMENUITEM?
-    // XQ ESTOS METODOS LOS DECLARO ANTES DE ADDSTUDENT?
-    //XQ AÑADIR SOLO NECESIATMOS UTILIZARLO EN CREATEMENU()
-    private JMenuItem modifyStudentMenuItem;
-    private JMenuItem deleteStudentMenuItem;
-    private JMenuItem enrollStudentMenuItem;
-    
-    // Botones para filtrar los estudiantes
-    //QUE HACE O QUE ES JRAIDOBUTTON?
-    //Se declaran como atributos porque otros métodos necesitarán 
-    //comprobar qué filtro está seleccionado.
-    private JRadioButton everyoneFilterButton;
-    private JRadioButton erasmusFilterButton;
-    private JRadioButton noErasmusFilterButton;
-    
-    // Identificador que se asignara al siguiente estudiante
-    private int nextStudentId = 1;
+	private static final EnrolledStudents enrolledStudents = new EnrolledStudents();
+	//LO MISMO, PERO PARA ESTUDIANTES REGISTRADOS
 
-    /**
-     * Constructor que crea la ventana principal de la aplicación.
-     */
-    public CollegeGUI() {
-        //LLAMAMOS CONSTRUCTOR DE LA CLASE PADRE
-        //ESTABLECEMOS TITULO DE LA VENTANA
-        super("Gestión del Centro Educativo");
-        //QUIEN DECIDE LA DIMENSIÓN?
-        setPreferredSize(new Dimension(750, 530));
-        //DIMENSION OBJETO QUE REPRESENTA LAS DIMENSIONES
+	// Area de texto para mostrar las asignaturas
+	//DECLARO, PERO CREO MÁS ABAJO
+	private JTextArea coursesTextArea;
+	// Lista para mostrar los estudiantes
+	private JList<Student> studentsList; //Es el componente gráfico que permite al usuario ver y seleccionar esos estudiantes.
 
-        //LLAMO AL METODO INIT DE INITIAL DATA Y LE PASO offeredCourses para cargar asignaturas
-        InitialData.init(offeredCourses);
-        
-        //CREO PANEL QUE CONTENDRA CUERPO DE LA INTERFAZ
-        JPanel contentPane = new JPanel();
-        //COMO DISTRIBUIMOS COMPONENTE DENTRI DEL PANEL(5 REGIONES)
-        contentPane.setLayout(new BorderLayout());
+	//NO ENTIEDO MUY BIEN ESTA LINEA
+	// Modelo con los datos del JList de estudiantes
+	private final DefaultListModel<Student> listModel = new DefaultListModel<>();
+	//Es donde colocas los estudiantes que quieres mostrar en pantalla.
 
-        //CREA MENU SUPERIOR DE LA APLICACION, EXACTAMENTE QUE COSA CREAS?
-        createMenu();
-        contentPane.add(createBody(), BorderLayout.CENTER);
-        //createBody CREA Y DEVUELVE LAS PESTAÑAS SE AÑADE AL MENU PRINCPIAL
+	// Area donde se muestran las asignaturas del estudiante seleccionado
+	private JTextArea studentCoursesTextArea;
+	// Campos que muestran los datos del estudiante seleccionado
+	//PERMITE MOSTRAR LINEA DE TEXTO
+	private JTextField idTextField;
+	private JTextField nameTextField;
 
-        // Reemplaza el panel de contenido por defecto por el personalizado, EL QUE 
-        //ACABO DE CREAR
-        setContentPane(contentPane);
+	//SIRVE PARA MARCAR O DESMARCAR
+	private JCheckBox erasmusCheckBox;
+	//NO ENTENDI LA PREGUNTA DE QUE PORQUE NO CREO AQUI EL BOTON DE AÑADIR
 
-        // Boilerplate code to set up the JFrame
-        //SI EL USUARIO PULSA "X" SE TERMINA APLICACIÓN
-        super.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        // ESTABLECE TAMAÑO DE LA VENTANA, PERO ESO NO LO HICIMOS ANTES?
-        super.pack();
-        super.setLocationRelativeTo(null); // Center the window
-        //SI NO EJECUTAMOS ESTO, LA VENTANA SERIA INVISIBLE
-        super.setVisible(true);
-    }
+	// Botones que se activan al seleccionar un estudiante
+	private JButton modifyStudentButton;
+	private JButton deleteStudentButton;
+	private JButton enrollStudentButton;
 
-    /**
-     * Crea la barra de menú con las opciones de la aplicación.
-     */
-    private void createMenu() {
-        //CREAS BARRA SUPERIOR DEL MENU
-        JMenuBar menuBar = new JMenuBar();
-        //ASIGNAS BARRA A VENTANA PRINPCIAL
-        super.setJMenuBar(menuBar);
+	// Opciones del menu que se activan al seleccionar un estudiante
+	//En cambio, Modificar, Borrar y Matricular sí necesitan cambiar de estado.
+	private JMenuItem modifyStudentMenuItem;
+	private JMenuItem deleteStudentMenuItem;
+	private JMenuItem enrollStudentMenuItem;
 
-        // Menú "Acciones"
-        JMenu actionsMenu = new JMenu("Acciones");
-        //CREAS OPCIÓN AÑADIR ESTUDIANTE
-        JMenuItem addStudentMenuItem = new JMenuItem("Añadir estudiante");
-        //NO SE QUE ES ACTIONLISTENER
-        addStudentMenuItem.addActionListener(e -> addStudent());
-        //INTRICUCE OPCIÓN DENTRO DE ACCIONES
-        actionsMenu.add(addStudentMenuItem);
+	// Botones para filtrar los estudiantes
+	//QUE HACE O QUE ES JRAIDOBUTTON?
+	//Se declaran como atributos porque otros métodos necesitarán
+	//comprobar qué filtro está seleccionado.
+	private JRadioButton everyoneFilterButton;
+	private JRadioButton erasmusFilterButton;
+	private JRadioButton noErasmusFilterButton;
 
-        // TODO: Añadir opciones de menú que faltan.
-        modifyStudentMenuItem = new JMenuItem("Modificar estudiante");
+	// Identificador que se asignara al siguiente estudiante
+	private int nextStudentId = 1;
 
-        // Se deshabilita hasta seleccionar un estudiante
-        modifyStudentMenuItem.setEnabled(false);
-        
-        // Evento para modificar un estudiante
-        modifyStudentMenuItem.addActionListener(e -> modifyStudent());
-        
-        actionsMenu.add(modifyStudentMenuItem);
-        
-        
-        deleteStudentMenuItem = new JMenuItem("Borrar estudiante");
-        
-        // Se deshabilita hasta seleccionar un estudiante
-        deleteStudentMenuItem.setEnabled(false);
-        
-        // Evento para borrar un estudiante
-        deleteStudentMenuItem.addActionListener(e -> deleteStudent());
-        
-        actionsMenu.add(deleteStudentMenuItem);
-        
-        
-        enrollStudentMenuItem = new JMenuItem("Matricular estudiante");
-        
-        // Se deshabilita hasta seleccionar un estudiante
-        enrollStudentMenuItem.setEnabled(false);
-        
-        // Evento para matricular un estudiante
-        enrollStudentMenuItem.addActionListener(e -> enrollStudent());
-        
-        actionsMenu.add(enrollStudentMenuItem);
-        
-        actionsMenu.addSeparator();
-        //LINEA SEPARADOR VISUAL ENTRE OPCIONES ANTERIORES Y SALIR
-        
-        JMenuItem exitMenuItem = new JMenuItem("Salir");
-        // Cierra la ventana principal
-        //DE DONDE SALEN ESTOS METODOS QUE SE HACEN CARGO? DONDE ESTAN?
-        exitMenuItem.addActionListener(e -> dispose());
+	/**
+	 * Constructor que crea la ventana principal de la aplicación.
+	 */
+	public CollegeGUI() {
+		//LLAMAMOS CONSTRUCTOR DE LA CLASE PADRE
+		//ESTABLECEMOS TITULO DE LA VENTANA
+		super("Gestión del Centro Educativo");
+		//QUIEN DECIDE LA DIMENSIÓN?
+		setPreferredSize(new Dimension(750, 530));
+		//DIMENSION OBJETO QUE REPRESENTA LAS DIMENSIONES
 
-        actionsMenu.add(exitMenuItem);
+		//LLAMO AL METODO INIT DE INITIAL DATA Y LE PASO offeredCourses para cargar asignaturas
+		InitialData.init(offeredCourses);
 
-        menuBar.add(actionsMenu);
+		//CREO PANEL QUE CONTENDRA CUERPO DE LA INTERFAZ
+		JPanel contentPane = new JPanel();
+		//COMO DISTRIBUIMOS COMPONENTE DENTRI DEL PANEL(5 REGIONES)
+		contentPane.setLayout(new BorderLayout());
 
-        // Menú "Ayuda"
-        JMenu helpMenu = new JMenu("Ayuda");
+		//CREA MENU SUPERIOR DE LA APLICACION, EXACTAMENTE QUE COSA CREAS?
+		createMenu();
+		contentPane.add(createBody(), BorderLayout.CENTER);
+		//createBody CREA Y DEVUELVE LAS PESTAÑAS SE AÑADE AL MENU PRINCPIAL
 
-        // TODO: Añadir opciones de menú que faltan.
-        JMenuItem aboutHelpMenuItem = new JMenuItem("Acerca de...");
-        aboutHelpMenuItem.addActionListener(e -> {
-            //Crea una ventana emergente.
-            //TRUE = MODAL (MIENTRAS ESTE ABIERTO NO PUEDES USAR VENTANA PRINCIPAL)
-            JDialog aboutDialog = new JDialog(this, "Acerca de...", true);
-            //CREAS PANEL
-            JPanel contentPanel = new JPanel(new BorderLayout(15, 0));
-            //INTRODUCE MARGENES ANTERIORES
-            contentPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 5, 15));
+		// Reemplaza el panel de contenido por defecto por el personalizado, EL QUE
+		//ACABO DE CREAR
+		setContentPane(contentPane);
 
-            //PANEL TEXTOS
-            JPanel textPanel = new JPanel();
-            //	Establece distribución vertical mediante Y_AXIS.
-            textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
-            //ETIQUETA NOMBRE DE LA PRACTICA
-            JLabel text1 = new JLabel("Práctica de Tecnologías de Programación");
-            textPanel.add(text1);
-            JLabel text2 = new JLabel("Grupo 47-5");
-            textPanel.add(text2);
-            JLabel text3 = new JLabel("Fecha de entrega: 13/12/2026");
-            textPanel.add(text3);
-            //COLOCA PANEL DE TEXTOS EN EL CENTRO
-            contentPanel.add(textPanel, BorderLayout.CENTER);
+		// Boilerplate code to set up the JFrame
+		//SI EL USUARIO PULSA "X" SE TERMINA APLICACIÓN
+		super.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		// ESTABLECE TAMAÑO DE LA VENTANA, PERO ESO NO LO HICIMOS ANTES?
+		super.pack();
+		super.setLocationRelativeTo(null); // Center the window
+		//SI NO EJECUTAMOS ESTO, LA VENTANA SERIA INVISIBLE
+		super.setVisible(true);
+	}
 
-            //OBTENGO ICONO DE INFORMACIÓN SWING Y LO INTRODUZCO EN ETIQUETA
-            JLabel iconLabel = new JLabel(UIManager.getIcon("OptionPane.informationIcon"));
-            //COLOCO ICONO A LA IZQUIERADA
-            contentPanel.add(iconLabel, BorderLayout.WEST);
-            //INTRODUZCO PANEL DE CONTNIDO EN EL DIALOGO, NO SE LO QUE ES 
-            aboutDialog.add(contentPanel, BorderLayout.CENTER);
-            
-            JButton closeButton = new JButton("OK");
-            //CUANDO PULSO CIERRA EL DIALOGO, CUANDO TENGO QUE USAR LO DE ACTIONLISTENER?
-            //CON BOTONES Y BARRAS DE MENU NO ENTIENDO
-            closeButton.addActionListener(ev -> aboutDialog.dispose());
-            //PANEL DISTRIBUCION DERECHA
-            JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 10));
-            //AÑADO BOTON
-            buttonPanel.add(closeButton);
-            aboutDialog.add(buttonPanel, BorderLayout.SOUTH);
-            
-            //CONFIGURO CIERRE DE DIALOGO
-            aboutDialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-            //XQ LO IMPIDO?
-            aboutDialog.setResizable(false);
-            aboutDialog.setLocationRelativeTo(this);
-            aboutDialog.pack();
-            aboutDialog.setVisible(true);
-        });
-        helpMenu.add(aboutHelpMenuItem);
-        
-        menuBar.add(helpMenu);
-    }
+	/**
+	 * Crea la barra de menú con las opciones de la aplicación.
+	 */
+	private void createMenu() {
+		//CREAS BARRA SUPERIOR DEL MENU
+		JMenuBar menuBar = new JMenuBar();
+		//ASIGNAS BARRA A VENTANA PRINPCIAL
+		super.setJMenuBar(menuBar);
 
-    private JTabbedPane createBody() {
-        JTabbedPane tabbedPane = new JTabbedPane();
-        tabbedPane.addTab("Estudiantes", createStudentControls());
-        tabbedPane.addTab("Asignaturas", createCourseControls());
-        return tabbedPane; //DEVUELBVE PESTAÑAS DEL CONSTRUCTOR
-    }
+		// Menú "Acciones"
+		JMenu actionsMenu = new JMenu("Acciones");
+		//CREAS OPCIÓN AÑADIR ESTUDIANTE
+		JMenuItem addStudentMenuItem = new JMenuItem("Añadir estudiante");
+		//NO SE QUE ES ACTIONLISTENER
+		addStudentMenuItem.addActionListener(e -> addStudent());
+		//INTRICUCE OPCIÓN DENTRO DE ACCIONES
+		actionsMenu.add(addStudentMenuItem);
 
-    /*
-     * Crea el panel de estudiantes con la lista de estudiantes a la izquierda; y el panel de
-     * información del estudiante seleccionado a la derecha.
-     */
-    private JPanel createStudentControls() {
-        //DE LA PESTAÑA ESTUDIANTE HACES UN JPANEL
-        JPanel fullPane = new JPanel();
-        //DISTRIBUCIÓN VERTICAL
-        fullPane.setLayout(new BoxLayout(fullPane, BoxLayout.Y_AXIS));
-        //PANEL INFERIOR, CUAL ES?
-        JPanel bodyPane = new JPanel();
-        bodyPane.setLayout(new BoxLayout(bodyPane, BoxLayout.X_AXIS));
-        //PANEL ESTUIDANTES, DE DONDE SACAS ESTE CREATE?
-        bodyPane.add(createStudentsListPanel());
-        bodyPane.add(Box.createHorizontalStrut(10));
-        bodyPane.add(createStudentsInfoPanel());
+		// TODO: Añadir opciones de menú que faltan.
+		modifyStudentMenuItem = new JMenuItem("Modificar estudiante");
 
-        fullPane.add(bodyPane);
+		// Se deshabilita hasta seleccionar un estudiante
+		modifyStudentMenuItem.setEnabled(false);
 
-        return fullPane;
-    }
+		// Evento para modificar un estudiante
+		modifyStudentMenuItem.addActionListener(e -> modifyStudent());
 
-    /*
-     * Crea el panel con los controles que muestran la información del estudiante
-     * seleccionado.
-     */
-    private JPanel createStudentsInfoPanel() {
-        JPanel pane = new JPanel();
-        // TODO: Añadir controles para mostrar la información del estudiante seleccionado
-        pane.setLayout(new BoxLayout(pane, BoxLayout.Y_AXIS));
-        pane.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createEmptyBorder(10, 10, 10, 10),
-                        //COMO Q DETALLE? DONDE SALE ESO?
-                        BorderFactory.createTitledBorder("Detalle")
-                )
-        );
-        
-        //CREO ETIQUETA ID
-        JLabel idLabel = new JLabel("ID:");
-        
-        pane.add(idLabel);
-        
-        //CREO EL CAMPO DE TEXTO DE LA LINEA UE PUSIMOS ANYES ARRIBA
-        idTextField = new JTextField();
+		actionsMenu.add(modifyStudentMenuItem);
 
-        // El identificador solo se muestra, no se puede modificar
-        idTextField.setEditable(false);
-        
-        //ALINEAMOS IZQ
-        idTextField.setAlignmentX(Component.LEFT_ALIGNMENT);
-        idTextField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 25));
-        pane.add(idTextField);
-        
-        JLabel nameLabel = new JLabel("Nombre:");
-        nameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        pane.add(nameLabel);
-        
-        nameTextField = new JTextField();
-        
-        // El nombre solo se puede modificar desde el dialogo, QUE DIALOGO?
-        nameTextField.setEditable(false);
-        
-        nameTextField.setAlignmentX(Component.LEFT_ALIGNMENT);
-        nameTextField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 25));
-        pane.add(nameTextField);
-        
-        JLabel erasmusLabel = new JLabel("Erasmus:");
-        erasmusLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        pane.add(erasmusLabel);
-        
-        //CREO CASILLA VERIFICACIÓN
-        erasmusCheckBox = new JCheckBox();
-        //DESABILITO, XQ?
-        erasmusCheckBox.setEnabled(false);
-        erasmusCheckBox.setAlignmentX(Component.LEFT_ALIGNMENT);
-        pane.add(erasmusCheckBox);
-        
-        JLabel subjectsLabel = new JLabel("Asignaturas:");
-        subjectsLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        pane.add(subjectsLabel);
-        
-        // Area de texto para las asignaturas del estudiante seleccionado
-        //CREO ARE DE TEXTO QUE DECLARAMOS ANTES, CUANDO SON PIXELESY CUANDO FILAS?
-        this.studentCoursesTextArea = new JTextArea(10, 25);
-        this.studentCoursesTextArea.setEditable(false);
-        //PERMITO QUE SE EXPANGA EN AMBAS DIRECCIONES
-        this.studentCoursesTextArea.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        JScrollPane scrollPane = new JScrollPane(
-                this.studentCoursesTextArea,
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        scrollPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        scrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
-        pane.add(scrollPane);
-        
-        //	Introduce 5 píxeles de separación vertical.
-        pane.add(Box.createVerticalStrut(5));
 
-        
-        return pane;
-    }
+		deleteStudentMenuItem = new JMenuItem("Borrar estudiante");
 
-    /*
-     * Panel con el listado de estudiantes y los controles para el filtrar el
-     * contenido del mismo.
-     */
-    private JPanel createStudentsListPanel() {
-        JPanel pane = new JPanel();
-        pane.setLayout(new BoxLayout(pane, BoxLayout.Y_AXIS));
-        pane.setBorder(
-                BorderFactory.createCompoundBorder(
-                    //margenes 10 pixeles
-                        BorderFactory.createEmptyBorder(10, 10, 10, 10),
-                        BorderFactory.createTitledBorder("Estudiantes")
-                )
-        );
+		// Se deshabilita hasta seleccionar un estudiante
+		deleteStudentMenuItem.setEnabled(false);
 
-        // Listado de estudiantes
-        //no entiendo que hace aqui
-        //Cada vez que añadas o elimines elementos del modelo, 
-        //el JList recibirá la notificación correspondiente.
-        this.studentsList = new JList<>(listModel);
-        studentsList.setPreferredSize(new Dimension(450, 320));
-        studentsList.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        //solo permite seleccionar un esuidante, por?
-        studentsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        studentsList.setLayoutOrientation(JList.VERTICAL);
-        JScrollPane scrollList = new JScrollPane(
-                this.studentsList,
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        scrollList.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        pane.add(scrollList);
+		// Evento para borrar un estudiante
+		deleteStudentMenuItem.addActionListener(e -> deleteStudent());
 
-        pane.add(Box.createVerticalStrut(10));
+		actionsMenu.add(deleteStudentMenuItem);
 
-        // TODO: Añadir controles para filtrar estudiantes por Erasmus o no Erasmus
-        //Panel para filtros
-        JPanel filterRadioPane = new JPanel();
-        filterRadioPane.setLayout(new BoxLayout(filterRadioPane, BoxLayout.X_AXIS));
-        
-        everyoneFilterButton = new JRadioButton("Todos");
-        filterRadioPane.add(everyoneFilterButton);
-        
-        erasmusFilterButton = new JRadioButton("Erasmus");
-        filterRadioPane.add(erasmusFilterButton);
-        
-        noErasmusFilterButton = new JRadioButton("No Erasmus");
-        filterRadioPane.add(noErasmusFilterButton);
-        
-        // Agrupamos los botones para seleccionar solo un filtro
-        //solo pueda estar seleccionada una opción del grupo al mismo tiempo.
-        ButtonGroup filterGroup = new ButtonGroup();
-        
-        filterGroup.add(everyoneFilterButton);
-        filterGroup.add(erasmusFilterButton);
-        filterGroup.add(noErasmusFilterButton);
-        
-        // Inicialmente mostramos todos los estudiantes
-        everyoneFilterButton.setSelected(true);
-        
-        // Actualizamos la lista al cambiar de filtro
-        everyoneFilterButton.addActionListener(e -> updateStudentsList());
-        erasmusFilterButton.addActionListener(e -> updateStudentsList());
-        noErasmusFilterButton.addActionListener(e -> updateStudentsList());
-        
-        //ESPACO HPRIXOBTAL FLEXIBLE
-        filterRadioPane.add(Box.createHorizontalGlue());
 
-        pane.add(filterRadioPane);
-        
-        pane.add(Box.createVerticalStrut(5));
-        // TODO: Añadir botones de acción para añadir, modificar, borrar y matricular estudiantes
-        JPanel actionButtonsPane = new JPanel();
-        //DISTRIBUCION HORIZONTAL
-        actionButtonsPane.setLayout(new BoxLayout(actionButtonsPane, BoxLayout.X_AXIS));
-        
-        //TU DIJISTE QUE EL AÑADIR SE PONIA ARRIBA XQ SOLO SALIA EN UNO DE LOS METODOS
-        //PERO AQUI TAMBIEN SALE JUNTO CON LOS DEMAS
-        JButton addStudentButton = new JButton("Añadir");
-        addStudentButton.addActionListener(e -> addStudent()); // Abre el dialogo para añadir estudiantes
-        actionButtonsPane.add(addStudentButton);
-        
-        modifyStudentButton = new JButton("Modificar");
-        modifyStudentButton.setEnabled(false); // Inicialmente no hay estudiante seleccionado
-        modifyStudentButton.addActionListener(e -> modifyStudent()); // Abre el dialogo para modificar estudiantes
-        actionButtonsPane.add(modifyStudentButton);
-        
-        deleteStudentButton = new JButton("Borrar");
-        deleteStudentButton.setEnabled(false); // Inicialmente no hay estudiante seleccionado
-        deleteStudentButton.addActionListener(e -> deleteStudent()); // Solicita confirmacion antes de borrar
-        actionButtonsPane.add(deleteStudentButton);
-        
-        actionButtonsPane.add(Box.createHorizontalGlue());
-        enrollStudentButton = new JButton("Matricular");
-        enrollStudentButton.setEnabled(false); // Inicialmente no hay estudiante seleccionado
-        enrollStudentButton.addActionListener(e -> enrollStudent()); // Abre el dialogo para matricular estudiantes
-        actionButtonsPane.add(enrollStudentButton);
+		enrollStudentMenuItem = new JMenuItem("Matricular estudiante");
 
-        pane.add(actionButtonsPane);
-        
-        // Detecta cuando seleccionamos un estudiante de la lista
-        studentsList.addListSelectionListener(e -> {
-        
-            // Evitamos actualizar mientras cambia la seleccion
-            //Comprueba que haya terminado el ajuste de la selección.
-            if (!e.getValueIsAdjusting()) {
-        
-                // Obtenemos el estudiante seleccionado
-                Student student = studentsList.getSelectedValue();
-        
-                // Comprobamos si hay algun estudiante seleccionado
-                boolean selected = student != null;
-        
-                // Activamos o desactivamos los botones
-                modifyStudentButton.setEnabled(selected);
-                deleteStudentButton.setEnabled(selected);
-                enrollStudentButton.setEnabled(selected);
-        
-                // Activamos o desactivamos las opciones del menu
-                modifyStudentMenuItem.setEnabled(selected);
-                deleteStudentMenuItem.setEnabled(selected);
-                enrollStudentMenuItem.setEnabled(selected);
-        
-                // Actualizamos los datos del panel Detalle
-                updateStudentInfo();
-            }
-        }); //CUENDO SE CMABIA, CERRAMOS
-        return pane;
-    }
+		// Se deshabilita hasta seleccionar un estudiante
+		enrollStudentMenuItem.setEnabled(false);
 
-    /*
-     * Controles con las acciones relacionadas con asignaturas (segunda pestaña).
-     * Listado con las asignaturas ofertadas con acciones para ordenarlas por código o
-     * por nombre.
-     */
-    private JPanel createCourseControls() {
-        JPanel pane = new JPanel();
-        pane.setLayout(new BoxLayout(pane, BoxLayout.Y_AXIS));
-        pane.setBorder(
-                BorderFactory.createCompoundBorder(
-                        //MARGENES DE 10 PIXELES
-                        BorderFactory.createEmptyBorder(10, 10, 10, 10),
-                        BorderFactory.createTitledBorder("Asignaturas del Centro Educativo")
-                )
-        );
+		// Evento para matricular un estudiante
+		enrollStudentMenuItem.addActionListener(e -> enrollStudent());
 
-        // Área de texto con la lista de asignaturas
-        this.coursesTextArea = new JTextArea(10, 25);
-        //CREO EL COMPONENTE GRAFICO
-        this.coursesTextArea.setEditable(false);
-        this.coursesTextArea.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        JScrollPane scrollPane = new JScrollPane(
-                this.coursesTextArea,
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        scrollPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        pane.add(scrollPane);
-        //SEPARACION 10 PIXELES
-        pane.add(Box.createVerticalStrut(10));
+		actionsMenu.add(enrollStudentMenuItem);
 
-        // TODO: Añadir controles para ordenar las asignaturas por código o por nombre
-        JPanel orderRadioPane = new JPanel();
-        orderRadioPane.setLayout(new BoxLayout(orderRadioPane, BoxLayout.X_AXIS));
-        
-        JRadioButton nameOrderButton = new JRadioButton("Ordenar por nombre");
-        orderRadioPane.add(nameOrderButton);
-        
-        //SEPARACION 10 PIXELES
-        orderRadioPane.add(Box.createHorizontalStrut(10));
-        
-        JRadioButton idOrderButton = new JRadioButton("Ordenar por ID");
-        orderRadioPane.add(idOrderButton);
-        
-        // Agrupamos los botones para seleccionar un unico orden
-        ButtonGroup orderGroup = new ButtonGroup();
-        orderGroup.add(nameOrderButton);
-        orderGroup.add(idOrderButton);
-        
-        // Inicialmente ordenamos las asignaturas por nombre
-        nameOrderButton.setSelected(true);
-        
-        // Actualizamos las asignaturas al cambiar el orden
-        //POTQUE ES FALSE EN NAME SI PRESEISAMNWTE QUEREMOS ORDENADOR POR NOMBRE?
-        nameOrderButton.addActionListener(e -> updateCoursesList(false));
-        idOrderButton.addActionListener(e -> updateCoursesList(true));
-        
-        //ESPACIO FLEXIBLE HORIZONTAL
-        orderRadioPane.add(Box.createHorizontalGlue());
+		actionsMenu.addSeparator();
+		//LINEA SEPARADOR VISUAL ENTRE OPCIONES ANTERIORES Y SALIR
 
-        pane.add(orderRadioPane);
-        
-        //SEPARCION 10 PIXELES
-        pane.add(Box.createVerticalStrut(10));
+		JMenuItem exitMenuItem = new JMenuItem("Salir");
+		// Cierra la ventana principal
+		//DE DONDE SALEN ESTOS METODOS QUE SE HACEN CARGO? DONDE ESTAN?
+		exitMenuItem.addActionListener(e -> dispose());
 
-        updateCoursesList(false); // Mostramos las asignaturas al abrir la aplicacion
-        //NO ENTIENDO XQ ES NEGATIVO
-        
-        return pane;
-    }
-    
-    // Actualiza la lista de estudiantes segun el filtro seleccionado
-    private void updateStudentsList() {
-    
-        // Guardamos el estudiante seleccionado, PARA RECUPERRAR
-        //SELCCION POSTERIORMENTE
-        Student selectedStudent = studentsList.getSelectedValue();
-    
-        // Vaciamos la lista para mostrar los datos actualizados
-        listModel.clear();
-    
-        Collection<Student> students;
-    
-        // Comprobamos que filtro esta seleccionado
-        if (erasmusFilterButton.isSelected()) {
-    
-            students = enrolledStudents.getStudentsByErasmus(true);
-    
-        } else if (noErasmusFilterButton.isSelected()) {
-    
-            students = enrolledStudents.getStudentsByErasmus(false);
-    
-        } else {
-    
-            students = enrolledStudents.getAllStudents();
-            //EN CUALQUIER OTRO CASO COJE A TODOS LOS ESTUIDANTES
-        }
-    
-        // Ordenamos los estudiantes por identificador, xq ordenad por identificadior?
-        //si este metodo no trata de esp
-        //LISTA CON LOS ESTUDIANTES OBTENIDOS ANTERIORMENTE
-        //USAMOS ARRAYLIST PARA ORDENAR POR SORT
-        ArrayList<Student> orderedStudents = new ArrayList<>(students);
-    
-        orderedStudents.sort(
-            (s1, s2) -> Integer.compare(s1.getId(), s2.getId())
-        );
-    
-        // Añadimos los estudiantes al modelo del JList
-        for (Student student : orderedStudents) {
-            listModel.addElement(student); //Introduce cada estudiante en el modelo gráfico.
-        }
-    
-        // Mantenemos la seleccion si el estudiante sigue visible
-        if (selectedStudent != null) {
-            //Comprueba si antes había un estudiante seleccionado.
-            //Intenta volver a seleccionarlo y hacerlo visible.
-            studentsList.setSelectedValue(selectedStudent, true);
-        }
-    
-        updateStudentInfo();
-        //SI QUEIROS VOLVER A ORDENADOR POR NOBRE QUE HAVEMOS?
-    }
-    
-    
-    // Muestra los datos del estudiante seleccionado
-    private void updateStudentInfo() {
-    
-        Student student = studentsList.getSelectedValue();
-    
-        // Si no hay estudiante seleccionado, vaciamos los campos
-        if (student == null) {
-    
-            idTextField.setText("");
-            nameTextField.setText("");
-            erasmusCheckBox.setSelected(false);
-            studentCoursesTextArea.setText("");
-    
-            return; //PARA EVITAR CONTINUAR CON EXCEPTIONES CUANDO ES NULL
-        }
-    
-        // Mostramos los datos del estudiante
-        //EJECUTA DENTRO HACIA FUERA
-        //OBTENGO ID, CONVIERTO EN STRING, Y SETTEXT LO MUESTRA EN EL CAMPO
-        idTextField.setText(String.valueOf(student.getId()));
-        nameTextField.setText(student.getName());
-        //MARCA O DESENMARCA DEPENDINEDONSI ES ERASMUS O NO
-        erasmusCheckBox.setSelected(student.isErasmus());
-    
-        // Borramos las asignaturas anteriores, PARA NO ACUMULAR DE DIFRENTES ESTUIDANTES
-        studentCoursesTextArea.setText("");
-    
-        // Mostramos las asignaturas en las que esta matriculado
-        for (Course course : student.getEnrolledCourses()) {
-    
-            studentCoursesTextArea.append(
-                course.toString() + "\n" //convertimos asignatura en texto
-            );
-        }
-    }
-    
-    
-    // Actualiza la lista de asignaturas del centro
-    private void updateCoursesList(boolean orderById) {
-    
-        ArrayList<Course> courses =
-            new ArrayList<>(offeredCourses.getCourses());
-            //Obtiene todas las asignaturas del centro y crea una lista que puede ordenar.
-    
-        // Ordenamos por identificador o por nombre
-        if (orderById) {
-    
-            courses.sort(
-                (c1, c2) -> Integer.compare(c1.getCode(), c2.getCode())
-            );
-    
-        } else {
-    
-            courses.sort(
-                (c1, c2) -> c1.getName().compareTo(c2.getName())
-            );
-        }
-    
-        // Vaciamos el area de texto, PARA NO ACUMULAR DE DIFRENTES ESTUIDANTES
-        coursesTextArea.setText("");
-    
-        // Mostramos las asignaturas ordenadas
-        for (Course course : courses) {
-    
-            coursesTextArea.append(course.toString() + "\n");
-        }
-    }
-    
-    
-    // Abre el dialogo para añadir un estudiante
-    //SE UTILIZA ADDSTUDENTDIALOG
-    private void addStudent() {
-    
-        AddStudentDialog dialog = new AddStudentDialog(this, null);
-        //CUANDO QUIERO AÑADIR LE PASO NULL, PORQUE TODAVIA NO HE AÑADIDO AL ESTUDIANTE
-    
-        // Comprobamos si el usuario ha pulsado Aceptar
-        if (dialog.isAccepted()) {
-    
-            // Creamos el estudiante con un identificador automatico
-            Student student = new Student(
-                nextStudentId,
-                dialog.getStudentName(), //obtiene nombre introducido en el dialogo
-                dialog.isErasmus()
-            );
-    
-            // Añadimos el estudiante a la coleccion
-            //xq aqui le sumo la id? o sea creo qel estudianto con la id ahi arriba y
-            //le vukevo a sumar 1 al id?
-            if (enrolledStudents.addStudent(student)) {
-    
-                nextStudentId++;
-    
-                // Si el filtro actual oculta al estudiante, mostramos Todos
-                //para que el estudiante alga en pantalla
-                //si esta seleccionado filtro erasmus y el estudiante no lo es
-                if ((erasmusFilterButton.isSelected() && !student.isErasmus())
-                        || (noErasmusFilterButton.isSelected() && student.isErasmus())) {
-    
-                    everyoneFilterButton.setSelected(true);
-                }
-    
-                // Actualizamos la lista
-                updateStudentsList();
-                studentsList.clearSelection(); // Desactivamos las acciones porque ya no hay estudiante seleccionado
-    
-                // Seleccionamos al estudiante que acabamos de añadir
-                //hacemos visibles, dode lo haemos vsible uale s el metodo paa hacerlo visible?
-                studentsList.setSelectedValue(student, true);
-    
-            } else {
-    
-                JOptionPane.showMessageDialog(
-                    this,
-                    "No se pudo añadir el estudiante",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE //icono error
-                );
-            }
-        }
-    }
-    
-    
-    // Abre el dialogo para modificar un estudiante
-    private void modifyStudent() {
-        // Obtenemos el estudiante seleccionado
-        Student student = studentsList.getSelectedValue();
-    
-        if (student == null) {
-            return;
-        }
-    
-        AddStudentDialog dialog = //no utilizmos new student porque ya existe
-            new AddStudentDialog(this, student);
-    
-        if (dialog.isAccepted()) { //si aceptamos modificacion
-    
-            // Modificamos el nombre y si es Erasmus
-            student.setName(dialog.getStudentName()); 
-            student.setErasmus(dialog.isErasmus());
-    
-            // Si deja de cumplir el filtro, mostramos Todos, para que se vea el estudiante 
-            if ((erasmusFilterButton.isSelected() && !student.isErasmus())
-                    || (noErasmusFilterButton.isSelected() && student.isErasmus())) {
-    
-                everyoneFilterButton.setSelected(true);
-            }
-    
-            updateStudentsList(); // Actualizamos la lista y el panel Detalle
-            studentsList.setSelectedValue(student, true);
-            updateStudentInfo();
-        }
-    }
-    
-    
-    // Solicita confirmacion antes de borrar un estudiante
-    private void deleteStudent() {
-    
-        Student student = studentsList.getSelectedValue();
-    
-        if (student == null) {
-            return;
-        }
-    
-        // Mostramos un dialogo para confirmar el borrado 
-        int option = JOptionPane.showConfirmDialog( //	Crea el diálogo y guarda la respuesta en option.
-            this,
-            "¿Borrar al estudiante " + student.getName() + "?",
-            "Confirmar borrado",
-            JOptionPane.YES_NO_OPTION, //opcion si o no
-            JOptionPane.WARNING_MESSAGE //advertencia
-        );
-        
-        // Solo borramos si el usuario pulsa Si
-        if (option == JOptionPane.YES_OPTION) {
-            // Eliminamos el estudiante de la coleccion
-            if (enrolledStudents.removeStudent(student.getId())) {
-                // Actualizamos la lista despues de borrar
-                updateStudentsList();
-    
-            } else {
-    
-                JOptionPane.showMessageDialog(
-                    this,
-                    "No se pudo borrar el estudiante",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-                );
-            }
-        }
-    }
-    
-    
-    // Abre el dialogo para matricular un estudiante
-    private void enrollStudent() {
-        Student student = studentsList.getSelectedValue();
-    
-        if (student == null) {
-            return;
-        }
-        ArrayList<Course> availableCourses = new ArrayList<>();
-        //guardaremos las asignaturas disponibles para matricular al estudiante.
-    
-        // Recorremos todas las asignaturas del centro
-        for (Course course : offeredCourses.getCourses()) {
-    
-            // Solo añadimos las asignaturas en las que no esta matriculado
-            if (!student.getEnrolledCourses().contains(course)) {
-    
-                availableCourses.add(course);
-            }
-        }
-        // Ordenamos las asignaturas disponibles por identificador
-        availableCourses.sort(
-            (c1, c2) -> Integer.compare(c1.getCode(), c2.getCode())
-        );
-        // Comprobamos si quedan asignaturas disponibles
-        if (availableCourses.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                this,
-                "El estudiante ya está matriculado en todas las asignaturas",
-                "Información",
-                JOptionPane.INFORMATION_MESSAGE
-            );
-            return;
-        }
-    
-        // Abrimos el dialogo para seleccionar la asignatura
-        EnrollStudentDialog dialog =
-            new EnrollStudentDialog(this, student, availableCourses);
-        if (dialog.isAccepted()) {
-            Course course = dialog.getCourse(); //Obtiene la asignatura seleccionada en el desplegable.
-            if (course != null) {
-                // Matriculamos al estudiante en la asignatura elegida
-                if (student.enrollCourse(course)) {
-                    // Actualizamos el panel Detalle
-                    updateStudentInfo();
-                } else {
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "El estudiante ya está matriculado en esta asignatura",
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE
-                    );
-                }
-            }
-        }
-    }
+		actionsMenu.add(exitMenuItem);
 
-    /**
-     * Método principal que lanza la aplicación.
-     * @param args argumentos de entrada desde línea de comandos (no se usan)
-     */
-    public static void main(String[] args) {
-        try {
-            // setUIFont (new javax.swing.plaf.FontUIResource(Font.DIALOG,Font.PLAIN,16));
-            UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
-        } catch (Exception ex) {
-            System.err.println("No se pudo establecer el Look and Feel.");
-        }
+		menuBar.add(actionsMenu);
 
-        SwingUtilities.invokeLater(() -> new CollegeGUI());
-    }
+		// Menú "Ayuda"
+		JMenu helpMenu = new JMenu("Ayuda");
+
+		// TODO: Añadir opciones de menú que faltan.
+		JMenuItem aboutHelpMenuItem = new JMenuItem("Acerca de...");
+		aboutHelpMenuItem.addActionListener(e -> {
+			//Crea una ventana emergente.
+			//TRUE = MODAL (MIENTRAS ESTE ABIERTO NO PUEDES USAR VENTANA PRINCIPAL)
+			JDialog aboutDialog = new JDialog(this, "Acerca de...", true);
+			//CREAS PANEL
+			JPanel contentPanel = new JPanel(new BorderLayout(15, 0));
+			//INTRODUCE MARGENES ANTERIORES
+			contentPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 5, 15));
+
+			//PANEL TEXTOS
+			JPanel textPanel = new JPanel();
+			//	Establece distribución vertical mediante Y_AXIS.
+			textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
+			//ETIQUETA NOMBRE DE LA PRACTICA
+			JLabel text1 = new JLabel("Práctica de Tecnologías de Programación");
+			textPanel.add(text1);
+			JLabel text2 = new JLabel("Grupo 47-5");
+			textPanel.add(text2);
+			JLabel text3 = new JLabel("Fecha de entrega: 13/12/2026");
+			textPanel.add(text3);
+			//COLOCA PANEL DE TEXTOS EN EL CENTRO
+			contentPanel.add(textPanel, BorderLayout.CENTER);
+
+			//OBTENGO ICONO DE INFORMACIÓN SWING Y LO INTRODUZCO EN ETIQUETA
+			JLabel iconLabel = new JLabel(UIManager.getIcon("OptionPane.informationIcon"));
+			//COLOCO ICONO A LA IZQUIERADA
+			contentPanel.add(iconLabel, BorderLayout.WEST);
+			//INTRODUZCO PANEL DE CONTNIDO EN EL DIALOGO, NO SE LO QUE ES
+			aboutDialog.add(contentPanel, BorderLayout.CENTER);
+
+			JButton closeButton = new JButton("OK");
+			//CUANDO PULSO CIERRA EL DIALOGO, CUANDO TENGO QUE USAR LO DE ACTIONLISTENER?
+			//CON BOTONES Y BARRAS DE MENU NO ENTIENDO:
+            //cuando necesites responder a una acción de un componente que 
+            //genere eventos de acción.		(componente siendo el jbutton o lo uwe sea)
+			closeButton.addActionListener(ev -> aboutDialog.dispose());
+			//PANEL DISTRIBUCION DERECHA
+			JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 10));
+			//AÑADO BOTON
+			buttonPanel.add(closeButton);
+			aboutDialog.add(buttonPanel, BorderLayout.SOUTH);
+
+			//CONFIGURO CIERRE DE DIALOGO
+			aboutDialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+			//XQ LO IMPIDO?: Porque el diálogo Acerca de contiene información fija y un botón OK.
+			aboutDialog.setResizable(false);
+			aboutDialog.setLocationRelativeTo(this);
+			aboutDialog.pack();
+			aboutDialog.setVisible(true);
+		});
+		helpMenu.add(aboutHelpMenuItem);
+
+		menuBar.add(helpMenu);
+	}
+
+	private JTabbedPane createBody() {
+		JTabbedPane tabbedPane = new JTabbedPane();
+		tabbedPane.addTab("Estudiantes", createStudentControls());
+		tabbedPane.addTab("Asignaturas", createCourseControls());
+		return tabbedPane; //DEVUELBVE PESTAÑAS DEL CONSTRUCTOR
+	}
+
+	/*
+	 * Crea el panel de estudiantes con la lista de estudiantes a la izquierda; y el panel de
+	 * información del estudiante seleccionado a la derecha.
+	 */
+	private JPanel createStudentControls() {
+		//DE LA PESTAÑA ESTUDIANTE HACES UN JPANEL
+		JPanel fullPane = new JPanel();
+		//DISTRIBUCIÓN VERTICAL
+		fullPane.setLayout(new BoxLayout(fullPane, BoxLayout.Y_AXIS));
+		//PANEL INFERIOR, CUAL ES?
+		JPanel bodyPane = new JPanel();
+		bodyPane.setLayout(new BoxLayout(bodyPane, BoxLayout.X_AXIS));
+		//PANEL ESTUIDANTES, DE DONDE SACAS ESTE CREATE?
+		bodyPane.add(createStudentsListPanel());
+		bodyPane.add(Box.createHorizontalStrut(10));
+		bodyPane.add(createStudentsInfoPanel());
+
+		fullPane.add(bodyPane);
+
+		return fullPane;
+	}
+
+	/*
+	 * Crea el panel con los controles que muestran la información del estudiante
+	 * seleccionado.
+	 */
+	private JPanel createStudentsInfoPanel() {
+		JPanel pane = new JPanel();
+		// TODO: Añadir controles para mostrar la información del estudiante seleccionado
+		pane.setLayout(new BoxLayout(pane, BoxLayout.Y_AXIS));
+		pane.setBorder(
+		    BorderFactory.createCompoundBorder(
+		        BorderFactory.createEmptyBorder(10, 10, 10, 10),
+		        //COMO Q DETALLE? DONDE SALE ESO?
+		        BorderFactory.createTitledBorder("Detalle")
+		    )
+		);
+
+		//CREO ETIQUETA ID
+		JLabel idLabel = new JLabel("ID:");
+
+		pane.add(idLabel);
+
+		//CREO EL CAMPO DE TEXTO DE LA LINEA UE PUSIMOS ANYES ARRIBA
+		idTextField = new JTextField();
+
+		// El identificador solo se muestra, no se puede modificar
+		idTextField.setEditable(false);
+
+		//ALINEAMOS IZQ
+		idTextField.setAlignmentX(Component.LEFT_ALIGNMENT);
+		idTextField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 25));
+		pane.add(idTextField);
+
+		JLabel nameLabel = new JLabel("Nombre:");
+		nameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+		pane.add(nameLabel);
+
+		nameTextField = new JTextField();
+
+		// El nombre solo se puede modificar desde el dialogo, QUE DIALOGO?
+		nameTextField.setEditable(false);
+
+		nameTextField.setAlignmentX(Component.LEFT_ALIGNMENT);
+		nameTextField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 25));
+		pane.add(nameTextField);
+
+		JLabel erasmusLabel = new JLabel("Erasmus:");
+		erasmusLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+		pane.add(erasmusLabel);
+
+		//CREO CASILLA VERIFICACIÓN
+		erasmusCheckBox = new JCheckBox();
+		//DESABILITO, XQ?. los campos de información del estudiante 
+		//deben estar en modo de solo lectura.
+		erasmusCheckBox.setEnabled(false);
+		erasmusCheckBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+		pane.add(erasmusCheckBox);
+
+		JLabel subjectsLabel = new JLabel("Asignaturas:");
+		subjectsLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+		pane.add(subjectsLabel);
+
+		// Area de texto para las asignaturas del estudiante seleccionado
+		//CREO ARE DE TEXTO QUE DECLARAMOS ANTES, CUANDO SON PIXELESY CUANDO FILAS?
+		this.studentCoursesTextArea = new JTextArea(10, 25);
+		this.studentCoursesTextArea.setEditable(false);
+		//PERMITO QUE SE EXPANGA EN AMBAS DIRECCIONES
+		this.studentCoursesTextArea.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+		JScrollPane scrollPane = new JScrollPane(
+		    this.studentCoursesTextArea,
+		    JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+		    JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		scrollPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+		scrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
+		pane.add(scrollPane);
+
+		//	Introduce 5 píxeles de separación vertical.
+		pane.add(Box.createVerticalStrut(5));
+
+
+		return pane;
+	}
+
+	/*
+	 * Panel con el listado de estudiantes y los controles para el filtrar el
+	 * contenido del mismo.
+	 */
+	private JPanel createStudentsListPanel() {
+		JPanel pane = new JPanel();
+		pane.setLayout(new BoxLayout(pane, BoxLayout.Y_AXIS));
+		pane.setBorder(
+		    BorderFactory.createCompoundBorder(
+		        //margenes 10 pixeles
+		        BorderFactory.createEmptyBorder(10, 10, 10, 10),
+		        BorderFactory.createTitledBorder("Estudiantes")
+		    )
+		);
+
+		// Listado de estudiantes
+		//no entiendo que hace aqui
+		//Cada vez que añadas o elimines elementos del modelo,
+		//el JList recibirá la notificación correspondiente.
+		this.studentsList = new JList<>(listModel);
+		studentsList.setPreferredSize(new Dimension(450, 320));
+		studentsList.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+		//solo permite seleccionar un esuidante, por?
+		studentsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		studentsList.setLayoutOrientation(JList.VERTICAL);
+		JScrollPane scrollList = new JScrollPane(
+		    this.studentsList,
+		    JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+		    JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		scrollList.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+		pane.add(scrollList);
+
+		pane.add(Box.createVerticalStrut(10));
+
+		// TODO: Añadir controles para filtrar estudiantes por Erasmus o no Erasmus
+		//Panel para filtros
+		JPanel filterRadioPane = new JPanel();
+		filterRadioPane.setLayout(new BoxLayout(filterRadioPane, BoxLayout.X_AXIS));
+
+		everyoneFilterButton = new JRadioButton("Todos");
+		filterRadioPane.add(everyoneFilterButton);
+
+		erasmusFilterButton = new JRadioButton("Erasmus");
+		filterRadioPane.add(erasmusFilterButton);
+
+		noErasmusFilterButton = new JRadioButton("No Erasmus");
+		filterRadioPane.add(noErasmusFilterButton);
+
+		// Agrupamos los botones para seleccionar solo un filtro
+		//solo pueda estar seleccionada una opción del grupo al mismo tiempo.
+		ButtonGroup filterGroup = new ButtonGroup();
+
+		filterGroup.add(everyoneFilterButton);
+		filterGroup.add(erasmusFilterButton);
+		filterGroup.add(noErasmusFilterButton);
+
+		// Inicialmente mostramos todos los estudiantes
+		everyoneFilterButton.setSelected(true);
+
+		// Actualizamos la lista al cambiar de filtro
+		everyoneFilterButton.addActionListener(e -> updateStudentsList());
+		erasmusFilterButton.addActionListener(e -> updateStudentsList());
+		noErasmusFilterButton.addActionListener(e -> updateStudentsList());
+
+		//ESPACO HPRIXOBTAL FLEXIBLE
+		filterRadioPane.add(Box.createHorizontalGlue());
+
+		pane.add(filterRadioPane);
+
+		pane.add(Box.createVerticalStrut(5));
+		// TODO: Añadir botones de acción para añadir, modificar, borrar y matricular estudiantes
+		JPanel actionButtonsPane = new JPanel();
+		//DISTRIBUCION HORIZONTAL
+		actionButtonsPane.setLayout(new BoxLayout(actionButtonsPane, BoxLayout.X_AXIS));
+
+		//TU DIJISTE QUE EL AÑADIR SE PONIA ARRIBA XQ SOLO SALIA EN UNO DE LOS METODOS
+		//PERO AQUI TAMBIEN SALE JUNTO CON LOS DEMAS
+		JButton addStudentButton = new JButton("Añadir");
+		addStudentButton.addActionListener(e -> addStudent()); // Abre el dialogo para añadir estudiantes
+		actionButtonsPane.add(addStudentButton);
+
+		modifyStudentButton = new JButton("Modificar");
+		modifyStudentButton.setEnabled(false); // Inicialmente no hay estudiante seleccionado
+		modifyStudentButton.addActionListener(e -> modifyStudent()); // Abre el dialogo para modificar estudiantes
+		actionButtonsPane.add(modifyStudentButton);
+
+		deleteStudentButton = new JButton("Borrar");
+		deleteStudentButton.setEnabled(false); // Inicialmente no hay estudiante seleccionado
+		deleteStudentButton.addActionListener(e -> deleteStudent()); // Solicita confirmacion antes de borrar
+		actionButtonsPane.add(deleteStudentButton);
+
+		actionButtonsPane.add(Box.createHorizontalGlue());
+		enrollStudentButton = new JButton("Matricular");
+		enrollStudentButton.setEnabled(false); // Inicialmente no hay estudiante seleccionado
+		enrollStudentButton.addActionListener(e -> enrollStudent()); // Abre el dialogo para matricular estudiantes
+		actionButtonsPane.add(enrollStudentButton);
+
+		pane.add(actionButtonsPane);
+
+		// Detecta cuando seleccionamos un estudiante de la lista
+		studentsList.addListSelectionListener(e -> {
+
+			// Evitamos actualizar mientras cambia la seleccion
+			//Comprueba que haya terminado el ajuste de la selección.
+			if (!e.getValueIsAdjusting()) {
+
+				// Obtenemos el estudiante seleccionado
+				Student student = studentsList.getSelectedValue();
+
+				// Comprobamos si hay algun estudiante seleccionado
+				?
+				boolean selected = student != null;
+
+				// Activamos o desactivamos los botones
+				modifyStudentButton.setEnabled(selected);
+				deleteStudentButton.setEnabled(selected);
+				enrollStudentButton.setEnabled(selected);
+
+				// Activamos o desactivamos las opciones del menu
+				modifyStudentMenuItem.setEnabled(selected);
+				deleteStudentMenuItem.setEnabled(selected);
+				enrollStudentMenuItem.setEnabled(selected);
+
+				// Actualizamos los datos del panel Detalle
+				updateStudentInfo();
+			}
+		}); //CUENDO SE CMABIA, CERRAMOS
+		return pane;
+	}
+
+	/*
+	 * Controles con las acciones relacionadas con asignaturas (segunda pestaña).
+	 * Listado con las asignaturas ofertadas con acciones para ordenarlas por código o
+	 * por nombre.
+	 */
+	private JPanel createCourseControls() {
+		JPanel pane = new JPanel();
+		pane.setLayout(new BoxLayout(pane, BoxLayout.Y_AXIS));
+		pane.setBorder(
+		    BorderFactory.createCompoundBorder(
+		        //MARGENES DE 10 PIXELES
+		        BorderFactory.createEmptyBorder(10, 10, 10, 10),
+		        BorderFactory.createTitledBorder("Asignaturas del Centro Educativo")
+		    )
+		);
+
+		// Área de texto con la lista de asignaturas
+		this.coursesTextArea = new JTextArea(10, 25);
+		//CREO EL COMPONENTE GRAFICO
+		this.coursesTextArea.setEditable(false);
+		this.coursesTextArea.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+		JScrollPane scrollPane = new JScrollPane(
+		    this.coursesTextArea,
+		    JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+		    JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		scrollPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+		pane.add(scrollPane);
+		//SEPARACION 10 PIXELES
+		pane.add(Box.createVerticalStrut(10));
+
+		// TODO: Añadir controles para ordenar las asignaturas por código o por nombre
+		JPanel orderRadioPane = new JPanel();
+		orderRadioPane.setLayout(new BoxLayout(orderRadioPane, BoxLayout.X_AXIS));
+
+		JRadioButton nameOrderButton = new JRadioButton("Ordenar por nombre");
+		orderRadioPane.add(nameOrderButton);
+
+		//SEPARACION 10 PIXELES
+		orderRadioPane.add(Box.createHorizontalStrut(10));
+
+		JRadioButton idOrderButton = new JRadioButton("Ordenar por ID");
+		orderRadioPane.add(idOrderButton);
+
+		// Agrupamos los botones para seleccionar un unico orden
+		ButtonGroup orderGroup = new ButtonGroup();
+		orderGroup.add(nameOrderButton);
+		orderGroup.add(idOrderButton);
+
+		// Inicialmente ordenamos las asignaturas por nombre
+		nameOrderButton.setSelected(true);
+
+		// Actualizamos las asignaturas al cambiar el orden
+		//POTQUE ES FALSE EN NAME SI PRESEISAMNWTE QUEREMOS ORDENADOR POR NOMBRE?
+		nameOrderButton.addActionListener(e -> updateCoursesList(false));
+		idOrderButton.addActionListener(e -> updateCoursesList(true));
+
+		//ESPACIO FLEXIBLE HORIZONTAL
+		orderRadioPane.add(Box.createHorizontalGlue());
+
+		pane.add(orderRadioPane);
+
+		//SEPARCION 10 PIXELES
+		pane.add(Box.createVerticalStrut(10));
+
+		updateCoursesList(false); // Mostramos las asignaturas al abrir la aplicacion
+		//NO ENTIENDO XQ ES NEGATIVO
+
+		return pane;
+	}
+
+	// Actualiza la lista de estudiantes segun el filtro seleccionado
+	private void updateStudentsList() {
+
+		// Guardamos el estudiante seleccionado, PARA RECUPERRAR
+		//SELCCION POSTERIORMENTE
+		Student selectedStudent = studentsList.getSelectedValue();
+
+		// Vaciamos la lista para mostrar los datos actualizados
+		listModel.clear();
+
+		Collection<Student> students;
+
+		// Comprobamos que filtro esta seleccionado
+		if (erasmusFilterButton.isSelected()) {
+
+			students = enrolledStudents.getStudentsByErasmus(true);
+
+		} else if (noErasmusFilterButton.isSelected()) {
+
+			students = enrolledStudents.getStudentsByErasmus(false);
+
+		} else {
+
+			students = enrolledStudents.getAllStudents();
+			//EN CUALQUIER OTRO CASO COJE A TODOS LOS ESTUIDANTES
+		}
+
+		// Ordenamos los estudiantes por identificador, xq ordenad por identificadior?
+		//si este metodo no trata de esp
+		//LISTA CON LOS ESTUDIANTES OBTENIDOS ANTERIORMENTE
+		//USAMOS ARRAYLIST PARA ORDENAR POR SORT
+		ArrayList<Student> orderedStudents = new ArrayList<>(students);
+
+		orderedStudents.sort(
+		    (s1, s2) -> Integer.compare(s1.getId(), s2.getId())
+		);
+
+		// Añadimos los estudiantes al modelo del JList
+		for (Student student : orderedStudents) {
+			listModel.addElement(student); //Introduce cada estudiante en el modelo gráfico.
+		}
+
+		// Mantenemos la seleccion si el estudiante sigue visible
+		if (selectedStudent != null) {
+			//Comprueba si antes había un estudiante seleccionado.
+			//Intenta volver a seleccionarlo y hacerlo visible.
+			studentsList.setSelectedValue(selectedStudent, true);
+		}
+
+		updateStudentInfo();
+		//SI QUEIROS VOLVER A ORDENADOR POR NOBRE QUE HAVEMOS?
+	}
+
+
+	// Muestra los datos del estudiante seleccionado
+	private void updateStudentInfo() {
+
+		Student student = studentsList.getSelectedValue();
+
+		// Si no hay estudiante seleccionado, vaciamos los campos
+		if (student == null) {
+
+			idTextField.setText("");
+			nameTextField.setText("");
+			erasmusCheckBox.setSelected(false);
+			studentCoursesTextArea.setText("");
+
+			return; //PARA EVITAR CONTINUAR CON EXCEPTIONES CUANDO ES NULL
+		}
+
+		// Mostramos los datos del estudiante
+		//EJECUTA DENTRO HACIA FUERA
+		//OBTENGO ID, CONVIERTO EN STRING, Y SETTEXT LO MUESTRA EN EL CAMPO
+		idTextField.setText(String.valueOf(student.getId()));
+		nameTextField.setText(student.getName());
+		//MARCA O DESENMARCA DEPENDINEDONSI ES ERASMUS O NO
+		erasmusCheckBox.setSelected(student.isErasmus());
+
+		// Borramos las asignaturas anteriores, PARA NO ACUMULAR DE DIFRENTES ESTUIDANTES
+		studentCoursesTextArea.setText("");
+
+		// Mostramos las asignaturas en las que esta matriculado
+		for (Course course : student.getEnrolledCourses()) {
+
+			studentCoursesTextArea.append(
+			    course.toString() + "\n" //convertimos asignatura en texto
+			);
+		}
+	}
+
+
+	// Actualiza la lista de asignaturas del centro
+	private void updateCoursesList(boolean orderById) {
+
+		ArrayList<Course> courses =
+		    new ArrayList<>(offeredCourses.getCourses());
+		//Obtiene todas las asignaturas del centro y crea una lista que puede ordenar.
+
+		// Ordenamos por identificador o por nombre
+		if (orderById) {
+
+			courses.sort(
+			    (c1, c2) -> Integer.compare(c1.getCode(), c2.getCode())
+			);
+
+		} else {
+
+			courses.sort(
+			    (c1, c2) -> c1.getName().compareTo(c2.getName())
+			);
+		}
+
+		// Vaciamos el area de texto, PARA NO ACUMULAR DE DIFRENTES ESTUIDANTES
+		coursesTextArea.setText("");
+
+		// Mostramos las asignaturas ordenadas
+		for (Course course : courses) {
+
+			coursesTextArea.append(course.toString() + "\n");
+		}
+	}
+
+
+	// Abre el dialogo para añadir un estudiante
+	//SE UTILIZA ADDSTUDENTDIALOG
+	private void addStudent() {
+
+		AddStudentDialog dialog = new AddStudentDialog(this, null);
+		//CUANDO QUIERO AÑADIR LE PASO NULL, PORQUE TODAVIA NO HE AÑADIDO AL ESTUDIANTE
+
+		// Comprobamos si el usuario ha pulsado Aceptar
+		if (dialog.isAccepted()) {
+
+			// Creamos el estudiante con un identificador automatico
+			Student student = new Student(
+			    nextStudentId,
+			    dialog.getStudentName(), //obtiene nombre introducido en el dialogo
+			    dialog.isErasmus()
+			);
+
+			// Añadimos el estudiante a la coleccion
+			//xq aqui le sumo la id? o sea creo qel estudianto con la id ahi arriba y
+			//le vukevo a sumar 1 al id?
+			if (enrolledStudents.addStudent(student)) {
+
+				nextStudentId++;
+
+				// Si el filtro actual oculta al estudiante, mostramos Todos
+				//para que el estudiante alga en pantalla
+				//si esta seleccionado filtro erasmus y el estudiante no lo es
+				if ((erasmusFilterButton.isSelected() && !student.isErasmus())
+				        || (noErasmusFilterButton.isSelected() && student.isErasmus())) {
+
+					everyoneFilterButton.setSelected(true);
+				}
+
+				// Actualizamos la lista
+				updateStudentsList();
+				studentsList.clearSelection(); // Desactivamos las acciones porque ya no hay estudiante seleccionado
+
+				// Seleccionamos al estudiante que acabamos de añadir
+				//hacemos visibles, dode lo haemos vsible uale s el metodo paa hacerlo visible?
+				studentsList.setSelectedValue(student, true);
+
+			} else {
+
+				JOptionPane.showMessageDialog(
+				    this,
+				    "No se pudo añadir el estudiante",
+				    "Error",
+				    JOptionPane.ERROR_MESSAGE //icono error
+				);
+			}
+		}
+	}
+
+
+	// Abre el dialogo para modificar un estudiante
+	private void modifyStudent() {
+		// Obtenemos el estudiante seleccionado
+		Student student = studentsList.getSelectedValue();
+
+		if (student == null) {
+			return;
+		}
+
+		AddStudentDialog dialog = //no utilizmos new student porque ya existe
+		    new AddStudentDialog(this, student);
+
+		if (dialog.isAccepted()) { //si aceptamos modificacion
+
+			// Modificamos el nombre y si es Erasmus
+			student.setName(dialog.getStudentName());
+			student.setErasmus(dialog.isErasmus());
+
+			// Si deja de cumplir el filtro, mostramos Todos, para que se vea el estudiante
+			if ((erasmusFilterButton.isSelected() && !student.isErasmus())
+			        || (noErasmusFilterButton.isSelected() && student.isErasmus())) {
+
+				everyoneFilterButton.setSelected(true);
+			}
+
+			updateStudentsList(); // Actualizamos la lista y el panel Detalle
+			studentsList.setSelectedValue(student, true);
+			updateStudentInfo();
+		}
+	}
+
+
+	// Solicita confirmacion antes de borrar un estudiante
+	private void deleteStudent() {
+
+		Student student = studentsList.getSelectedValue();
+
+		if (student == null) {
+			return;
+		}
+
+		// Mostramos un dialogo para confirmar el borrado
+		int option = JOptionPane.showConfirmDialog( //	Crea el diálogo y guarda la respuesta en option.
+		                 this,
+		                 "¿Borrar al estudiante " + student.getName() + "?",
+		                 "Confirmar borrado",
+		                 JOptionPane.YES_NO_OPTION, //opcion si o no
+		                 JOptionPane.WARNING_MESSAGE //advertencia
+		             );
+
+		// Solo borramos si el usuario pulsa Si
+		if (option == JOptionPane.YES_OPTION) {
+			// Eliminamos el estudiante de la coleccion
+			if (enrolledStudents.removeStudent(student.getId())) {
+				// Actualizamos la lista despues de borrar
+				updateStudentsList();
+
+			} else {
+
+				JOptionPane.showMessageDialog(
+				    this,
+				    "No se pudo borrar el estudiante",
+				    "Error",
+				    JOptionPane.ERROR_MESSAGE
+				);
+			}
+		}
+	}
+
+
+	// Abre el dialogo para matricular un estudiante
+	private void enrollStudent() {
+		Student student = studentsList.getSelectedValue();
+
+		if (student == null) {
+			return;
+		}
+		ArrayList<Course> availableCourses = new ArrayList<>();
+		//guardaremos las asignaturas disponibles para matricular al estudiante.
+
+		// Recorremos todas las asignaturas del centro
+		for (Course course : offeredCourses.getCourses()) {
+
+			// Solo añadimos las asignaturas en las que no esta matriculado
+			if (!student.getEnrolledCourses().contains(course)) {
+
+				availableCourses.add(course);
+			}
+		}
+		// Ordenamos las asignaturas disponibles por identificador
+		availableCourses.sort(
+		    (c1, c2) -> Integer.compare(c1.getCode(), c2.getCode())
+		);
+		// Comprobamos si quedan asignaturas disponibles
+		if (availableCourses.isEmpty()) {
+			JOptionPane.showMessageDialog(
+			    this,
+			    "El estudiante ya está matriculado en todas las asignaturas",
+			    "Información",
+			    JOptionPane.INFORMATION_MESSAGE
+			);
+			return;
+		}
+
+		// Abrimos el dialogo para seleccionar la asignatura
+		EnrollStudentDialog dialog =
+		    new EnrollStudentDialog(this, student, availableCourses);
+		if (dialog.isAccepted()) {
+			Course course = dialog.getCourse(); //Obtiene la asignatura seleccionada en el desplegable.
+			if (course != null) {
+				// Matriculamos al estudiante en la asignatura elegida
+				if (student.enrollCourse(course)) {
+					// Actualizamos el panel Detalle
+					updateStudentInfo();
+				} else {
+					JOptionPane.showMessageDialog(
+					    this,
+					    "El estudiante ya está matriculado en esta asignatura",
+					    "Error",
+					    JOptionPane.ERROR_MESSAGE
+					);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Método principal que lanza la aplicación.
+	 * @param args argumentos de entrada desde línea de comandos (no se usan)
+	 */
+	public static void main(String[] args) {
+		try {
+			// setUIFont (new javax.swing.plaf.FontUIResource(Font.DIALOG,Font.PLAIN,16));
+			UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
+		} catch (Exception ex) {
+			System.err.println("No se pudo establecer el Look and Feel.");
+		}
+
+		SwingUtilities.invokeLater(() -> new CollegeGUI());
+	}
 }
